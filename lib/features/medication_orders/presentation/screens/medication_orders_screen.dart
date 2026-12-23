@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -236,7 +237,9 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
         );
 
         final button = ElevatedButton.icon(
-          onPressed: () => _showOrderDialog(),
+          onPressed: AuthGuard.can(Permission.createMedicationOrder)
+              ? () => _showOrderDialog()
+              : null,
           icon: const Icon(Icons.add, size: 18),
           label: const Text('New Order'),
           style: ElevatedButton.styleFrom(
@@ -684,17 +687,23 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                               'View',
                               () => _showDetails(order),
                             ),
-                            _actionButton(
-                              Icons.edit_outlined,
-                              'Edit',
-                              () => _showOrderDialog(order: order),
-                            ),
-                            _actionButton(
-                              Icons.delete_outline,
-                              'Delete',
-                              () => _confirmDelete(order),
-                              color: AppColors.error,
-                            ),
+                            if (AuthGuard.can(
+                              Permission.manageMedicationOrders,
+                            ))
+                              _actionButton(
+                                Icons.edit_outlined,
+                                'Edit',
+                                () => _showOrderDialog(order: order),
+                              ),
+                            if (AuthGuard.can(
+                              Permission.manageMedicationOrders,
+                            ))
+                              _actionButton(
+                                Icons.delete_outline,
+                                'Delete',
+                                () => _confirmDelete(order),
+                                color: AppColors.error,
+                              ),
                           ],
                         ),
                       ),
@@ -1365,10 +1374,12 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
               child: const Text('Close'),
             ),
             ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _showOrderDialog(order: order);
-              },
+              onPressed: AuthGuard.can(Permission.manageMedicationOrders)
+                  ? () {
+                      Navigator.pop(dialogContext);
+                      _showOrderDialog(order: order);
+                    }
+                  : null,
               icon: const Icon(Icons.edit_outlined, size: 16),
               label: const Text('Edit'),
               style: ElevatedButton.styleFrom(

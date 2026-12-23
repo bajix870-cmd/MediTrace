@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -223,7 +224,9 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
         );
 
         final button = ElevatedButton.icon(
-          onPressed: () => _showMedicationDialog(),
+          onPressed: AuthGuard.can(Permission.manageMedications)
+              ? () => _showMedicationDialog()
+              : null,
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Add Medication'),
           style: ElevatedButton.styleFrom(
@@ -674,20 +677,23 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                               'View',
                               () => _showDetails(medication),
                             ),
-                            _actionButton(
-                              context,
-                              Icons.edit_outlined,
-                              'Edit',
-                              () =>
-                                  _showMedicationDialog(medication: medication),
-                            ),
-                            _actionButton(
-                              context,
-                              Icons.delete_outline,
-                              'Delete',
-                              () => _confirmDelete(medication),
-                              color: AppColors.error,
-                            ),
+                            if (AuthGuard.can(Permission.manageMedications))
+                              _actionButton(
+                                context,
+                                Icons.edit_outlined,
+                                'Edit',
+                                () => _showMedicationDialog(
+                                  medication: medication,
+                                ),
+                              ),
+                            if (AuthGuard.can(Permission.manageMedications))
+                              _actionButton(
+                                context,
+                                Icons.delete_outline,
+                                'Delete',
+                                () => _confirmDelete(medication),
+                                color: AppColors.error,
+                              ),
                           ],
                         ),
                       ),
@@ -1227,10 +1233,12 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
               child: const Text('Close'),
             ),
             ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _showMedicationDialog(medication: medication);
-              },
+              onPressed: AuthGuard.can(Permission.manageMedications)
+                  ? () {
+                      Navigator.pop(dialogContext);
+                      _showMedicationDialog(medication: medication);
+                    }
+                  : null,
               icon: const Icon(Icons.edit_outlined, size: 16),
               label: const Text('Edit'),
               style: ElevatedButton.styleFrom(

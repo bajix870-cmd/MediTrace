@@ -13,9 +13,11 @@ import '../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../features/patients/presentation/screens/patients_screen.dart';
 import '../features/medications/presentation/screens/medications_screen.dart';
 import '../features/medication_orders/presentation/screens/medication_orders_screen.dart';
-import '../features/verification/presentation/screens/verification_screen.dart';
+import '../features/authentication/data/mock_auth_service.dart';
+import '../features/authentication/presentation/screens/users_permissions_screen.dart';
+import '../features/medication_tracking/presentation/screens/medication_tracking_screen.dart';
 import '../features/history/presentation/screens/history_screen.dart';
-import '../features/devices/presentation/screens/devices_screen.dart';
+import '../features/wristbands/presentation/screens/wristbands_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -31,6 +33,34 @@ class _AppShellState extends State<AppShell> {
   final AuthController _authController = AuthController.instance;
 
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rebuild navigation when permissions or accounts change (admin
+    // edits them from the Users & Permissions screen).
+    PermissionStore.instance.addListener(_rebuild);
+    MockAuthService.instance.addListener(_rebuild);
+    _authController.addListener(_rebuild);
+  }
+
+  void _rebuild() {
+    if (!mounted) return;
+    setState(() {
+      final visible = _visibleNavigationIndices;
+      if (visible.isNotEmpty && !visible.contains(_selectedIndex)) {
+        _selectedIndex = visible.first;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    PermissionStore.instance.removeListener(_rebuild);
+    MockAuthService.instance.removeListener(_rebuild);
+    _authController.removeListener(_rebuild);
+    super.dispose();
+  }
 
   static const List<_NavigationItem> _navigationItems = [
     _NavigationItem(
@@ -58,8 +88,8 @@ class _AppShellState extends State<AppShell> {
       permission: Permission.viewMedicationOrders,
     ),
     _NavigationItem(
-      title: 'Verification',
-      icon: Icons.verified_user_outlined,
+      title: 'Medication Tracking',
+      icon: Icons.fact_check_outlined,
       section: 'OPERATIONS',
       permission: Permission.verifyMedication,
     ),
@@ -70,10 +100,16 @@ class _AppShellState extends State<AppShell> {
       permission: Permission.viewHistory,
     ),
     _NavigationItem(
-      title: 'Devices',
-      icon: Icons.devices_outlined,
+      title: 'Wristbands',
+      icon: Icons.watch_outlined,
       section: 'SYSTEM',
-      permission: Permission.manageDevices,
+      permission: Permission.manageWristbands,
+    ),
+    _NavigationItem(
+      title: 'Users & Permissions',
+      icon: Icons.admin_panel_settings_outlined,
+      section: 'SYSTEM',
+      permission: Permission.manageUsers,
     ),
     _NavigationItem(
       title: 'Settings',
@@ -987,6 +1023,7 @@ class _AppShellState extends State<AppShell> {
           onNewVerification: () => _selectPage(4),
           onAddPatient: () => _selectPage(1),
           onAddMedication: () => _selectPage(2),
+          onOpenWristbands: () => _selectPage(6),
         );
 
       case 1:
@@ -999,15 +1036,18 @@ class _AppShellState extends State<AppShell> {
         return const MedicationOrdersScreen();
 
       case 4:
-        return const VerificationScreen();
+        return const MedicationTrackingScreen();
 
       case 5:
         return const HistoryScreen();
 
       case 6:
-        return const DevicesScreen();
+        return const WristbandsScreen();
 
       case 7:
+        return const UsersPermissionsScreen();
+
+      case 8:
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: SettingsScreen(),

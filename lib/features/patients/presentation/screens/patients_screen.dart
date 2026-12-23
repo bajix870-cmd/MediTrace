@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class PatientsScreen extends StatefulWidget {
@@ -215,6 +216,10 @@ class _PatientsScreenState extends State<PatientsScreen> {
   }
 
   Widget _buildAddButton() {
+    if (!AuthGuard.can(Permission.createPatient)) {
+      return const SizedBox.shrink();
+    }
+
     return SizedBox(
       height: 42,
       child: ElevatedButton.icon(
@@ -566,17 +571,19 @@ class _PatientsScreenState extends State<PatientsScreen> {
                       tooltip: 'View details',
                       onPressed: () => _showPatientDetails(patient),
                     ),
-                    _ActionIcon(
-                      icon: Icons.edit_outlined,
-                      tooltip: 'Edit patient',
-                      onPressed: () => _showEditPatientDialog(patient),
-                    ),
-                    _ActionIcon(
-                      icon: Icons.delete_outline,
-                      tooltip: 'Delete patient',
-                      color: AppColors.error,
-                      onPressed: () => _confirmDelete(patient),
-                    ),
+                    if (AuthGuard.can(Permission.updatePatient))
+                      _ActionIcon(
+                        icon: Icons.edit_outlined,
+                        tooltip: 'Edit patient',
+                        onPressed: () => _showEditPatientDialog(patient),
+                      ),
+                    if (AuthGuard.can(Permission.deletePatient))
+                      _ActionIcon(
+                        icon: Icons.delete_outline,
+                        tooltip: 'Delete patient',
+                        color: AppColors.error,
+                        onPressed: () => _confirmDelete(patient),
+                      ),
                   ],
                 ),
               ),
@@ -1203,19 +1210,20 @@ class _PatientsScreenState extends State<PatientsScreen> {
               },
               child: const Text('Close'),
             ),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _showEditPatientDialog(patient);
-              },
-              icon: const Icon(Icons.edit_outlined, size: 15),
-              label: const Text('Edit Patient'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.teal,
-                foregroundColor: Colors.white,
-                elevation: 0,
+            if (AuthGuard.can(Permission.updatePatient))
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _showEditPatientDialog(patient);
+                },
+                icon: const Icon(Icons.edit_outlined, size: 15),
+                label: const Text('Edit Patient'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.teal,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                ),
               ),
-            ),
           ],
         );
       },

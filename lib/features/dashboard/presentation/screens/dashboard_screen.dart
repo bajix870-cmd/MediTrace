@@ -5,17 +5,20 @@ import 'package:flutter/material.dart';
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../medication_tracking/data/tracking_store.dart';
 
 class DashboardScreen extends StatelessWidget {
   final VoidCallback? onNewVerification;
   final VoidCallback? onAddPatient;
   final VoidCallback? onAddMedication;
+  final VoidCallback? onOpenWristbands;
 
   const DashboardScreen({
     super.key,
     this.onNewVerification,
     this.onAddPatient,
     this.onAddMedication,
+    this.onOpenWristbands,
   });
 
   bool _isDark(BuildContext context) =>
@@ -44,6 +47,7 @@ class DashboardScreen extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        final roleSections = _roleSections(context);
 
         return SingleChildScrollView(
           padding: EdgeInsets.all(width < 600 ? 16 : 24),
@@ -57,9 +61,9 @@ class DashboardScreen extends StatelessWidget {
               _buildAnalytics(context, width),
               const SizedBox(height: 24),
               _buildMonitoring(context, width),
-              for (final section in _roleSections(context)) ...[
+              if (roleSections.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                section,
+                ...roleSections,
               ],
               const SizedBox(height: 24),
               _buildBottomSection(context, width),
@@ -90,7 +94,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          'Monitor patient safety and medication verification.',
+          'Track prescriptions from doctor to pharmacy to nurse.',
           style: TextStyle(color: _secondaryText(context), fontSize: 12),
         ),
       ],
@@ -552,11 +556,11 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildNurseDueSection(BuildContext context) {
     return _DashboardCard(
       title: 'Due Now',
-      subtitle: 'Medications waiting for bedside verification',
+      subtitle: 'Treatments waiting for nurse administration',
       trailing: TextButton.icon(
         onPressed: onNewVerification,
         icon: const Icon(Icons.nfc, size: 16),
-        label: const Text('Start Verification'),
+        label: const Text('Medication Tracking'),
         style: TextButton.styleFrom(foregroundColor: AppColors.teal),
       ),
       child: Column(
@@ -723,7 +727,7 @@ class DashboardScreen extends StatelessWidget {
         children: [
           _buildRecentActivity(context),
           const SizedBox(height: 18),
-          _buildDeviceStatus(context),
+          _buildWristbandStatus(context),
         ],
       );
     }
@@ -733,7 +737,7 @@ class DashboardScreen extends StatelessWidget {
       children: [
         Expanded(flex: 7, child: _buildRecentActivity(context)),
         const SizedBox(width: 18),
-        Expanded(flex: 4, child: _buildDeviceStatus(context)),
+        Expanded(flex: 4, child: _buildWristbandStatus(context)),
       ],
     );
   }
@@ -749,7 +753,7 @@ class DashboardScreen extends StatelessWidget {
         medication: 'Metformin 500 mg',
         result: 'Verified',
         date: '17 Dec · 09:42',
-        device: 'RFID Hub 01',
+        device: 'WB-2026-001',
         success: true,
       ),
       const _Activity(
@@ -757,7 +761,7 @@ class DashboardScreen extends StatelessWidget {
         medication: 'Amoxicillin 250 mg',
         result: 'Verified',
         date: '17 Dec · 09:30',
-        device: 'RFID Hub 01',
+        device: 'WB-2026-001',
         success: true,
       ),
       const _Activity(
@@ -765,7 +769,7 @@ class DashboardScreen extends StatelessWidget {
         medication: 'Insulin 100 IU',
         result: 'Mismatch',
         date: '17 Dec · 09:15',
-        device: 'RFID Hub 02',
+        device: 'WB-2026-002',
         success: false,
       ),
       const _Activity(
@@ -773,14 +777,14 @@ class DashboardScreen extends StatelessWidget {
         medication: 'Aspirin 100 mg',
         result: 'Verified',
         date: '17 Dec · 08:55',
-        device: 'RFID Hub 01',
+        device: 'WB-2026-001',
         success: true,
       ),
     ];
 
     return _DashboardCard(
       title: 'Recent Activity',
-      subtitle: 'Latest patient–medication RFID checks',
+      subtitle: 'Latest treatment tracking activity',
       trailing: TextButton(
         onPressed: () {},
         child: const Text(
@@ -817,7 +821,7 @@ class DashboardScreen extends StatelessWidget {
                 DataColumn(label: Text('MEDICATION')),
                 DataColumn(label: Text('RESULT')),
                 DataColumn(label: Text('TIME')),
-                DataColumn(label: Text('DEVICE')),
+                DataColumn(label: Text('WRISTBAND')),
               ],
               rows: activities.map((activity) {
                 return DataRow(
@@ -843,13 +847,21 @@ class DashboardScreen extends StatelessWidget {
   }
 
   // =========================================================
-  // DEVICE STATUS
+  // WRISTBAND STATUS
   // =========================================================
 
-  Widget _buildDeviceStatus(BuildContext context) {
+  Widget _buildWristbandStatus(BuildContext context) {
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
+    final connected = store.wristbands.where((b) => b.connected).length;
+    final green = store.lightCount(WristbandLight.doseGivenGreen, now);
+    final lowBattery = store.wristbands
+        .where((b) => b.batteryPercent < 20)
+        .length;
+
     return _DashboardCard(
-      title: 'Device Status',
-      subtitle: 'Connected hardware devices',
+      title: 'Wristbands Status',
+      subtitle: 'One smart wristband per patient',
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -862,9 +874,9 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          const Text(
-            'Online',
-            style: TextStyle(
+          Text(
+            '$connected/${store.wristbands.length} online',
+            style: const TextStyle(
               color: AppColors.success,
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -892,7 +904,7 @@ class DashboardScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: const Icon(
-                    Icons.router_outlined,
+                    Icons.watch_outlined,
                     color: AppColors.teal,
                     size: 23,
                   ),
@@ -903,7 +915,7 @@ class DashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'MediTrace RFID Hub 01',
+                        'Smart wristbands',
                         style: TextStyle(
                           color: _primaryText(context),
                           fontSize: 12,
@@ -912,7 +924,7 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'MT-ESP32-001',
+                        'Light follows the treatment workflow (simulation)',
                         style: TextStyle(
                           color: _secondaryText(context),
                           fontSize: 10,
@@ -925,37 +937,44 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 17),
-          const _DeviceInfoRow(label: 'Connection', value: 'Bluetooth'),
+          _DeviceInfoRow(
+            label: 'Connected',
+            value: '$connected of ${store.wristbands.length}',
+          ),
           const SizedBox(height: 13),
-          const _DeviceInfoRow(label: 'Reader', value: 'RFID RC522'),
-          const SizedBox(height: 13),
-          const _DeviceInfoRow(label: 'Last Activity', value: '09:42 AM'),
-          const SizedBox(height: 13),
-          const _DeviceInfoRow(
-            label: 'Device Status',
-            value: 'Connected',
+          _DeviceInfoRow(
+            label: 'Green now (dose given)',
+            value: '$green',
             valueColor: AppColors.success,
           ),
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            height: 39,
-            child: OutlinedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.settings_outlined, size: 15),
-              label: const Text(
-                'Manage Devices',
-                style: TextStyle(fontSize: 11),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _primaryText(context),
-                side: BorderSide(color: _border(context)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(9),
+          const SizedBox(height: 13),
+          _DeviceInfoRow(
+            label: 'Low battery',
+            value: lowBattery == 0 ? 'None below 20%' : '$lowBattery below 20%',
+            valueColor: lowBattery == 0 ? null : AppColors.warning,
+          ),
+          if (AuthGuard.can(Permission.manageWristbands)) ...[
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              height: 39,
+              child: OutlinedButton.icon(
+                onPressed: onOpenWristbands,
+                icon: const Icon(Icons.watch_outlined, size: 15),
+                label: const Text(
+                  'View Wristbands',
+                  style: TextStyle(fontSize: 11),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _primaryText(context),
+                  side: BorderSide(color: _border(context)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

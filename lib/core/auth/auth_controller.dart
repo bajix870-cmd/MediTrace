@@ -16,6 +16,14 @@ class AuthController extends ChangeNotifier {
 
   AppUser? get currentUser => _currentUser;
 
+  /// Refreshes the in-session copy after the admin edits this account
+  /// from the Users & Permissions screen (name/email/role).
+  void updateCurrentUser(AppUser user) {
+    if (_currentUser?.id != user.id) return;
+    _currentUser = user;
+    notifyListeners();
+  }
+
   bool get isAuthenticated => _currentUser != null;
 
   bool get isLoading => _isLoading;
