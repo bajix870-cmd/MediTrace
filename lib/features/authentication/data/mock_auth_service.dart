@@ -29,6 +29,28 @@ class MockAuthService {
       ),
       password: 'Admin@123',
     ),
+    _MockAccount(
+      user: AppUser(
+        id: 'NUR-001',
+        fullName: 'Nurse Emily Carter',
+        email: 'nurse@meditrace.com',
+        role: UserRole.nurse,
+        isActive: true,
+        createdAt: DateTime(2026, 1, 1),
+      ),
+      password: 'Nurse@123',
+    ),
+    _MockAccount(
+      user: AppUser(
+        id: 'PHA-001',
+        fullName: 'Pharmacist Omar Khalil',
+        email: 'pharmacist@meditrace.com',
+        role: UserRole.pharmacist,
+        isActive: true,
+        createdAt: DateTime(2026, 1, 1),
+      ),
+      password: 'Pharma@123',
+    ),
   ];
 
   Future<AppUser?> signIn({

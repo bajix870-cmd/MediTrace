@@ -16,8 +16,10 @@ enum Permission {
   viewMedicationOrders,
   createMedicationOrder,
   manageMedicationOrders,
+  dispenseMedication,
 
   verifyMedication,
+  administerMedication,
 
   viewHistory,
 
@@ -52,6 +54,14 @@ abstract final class AuthGuard {
     return hasRole(UserRole.doctor);
   }
 
+  static bool get isNurse {
+    return hasRole(UserRole.nurse);
+  }
+
+  static bool get isPharmacist {
+    return hasRole(UserRole.pharmacist);
+  }
+
   static bool canAccess(List<UserRole> allowedRoles) {
     final user = currentUser;
 
@@ -69,15 +79,12 @@ abstract final class AuthGuard {
       return false;
     }
 
-    if (user.role == UserRole.admin) {
-      return true;
-    }
-
-    if (user.role == UserRole.doctor) {
-      return _doctorPermissions.contains(permission);
-    }
-
-    return false;
+    return switch (user.role) {
+      UserRole.admin => true,
+      UserRole.doctor => _doctorPermissions.contains(permission),
+      UserRole.nurse => _nursePermissions.contains(permission),
+      UserRole.pharmacist => _pharmacistPermissions.contains(permission),
+    };
   }
 
   static bool canAny(List<Permission> permissions) {
@@ -101,6 +108,29 @@ abstract final class AuthGuard {
     Permission.createMedicationOrder,
 
     Permission.verifyMedication,
+
+    Permission.viewHistory,
+  };
+
+  static const Set<Permission> _nursePermissions = {
+    Permission.viewDashboard,
+
+    Permission.viewPatients,
+
+    Permission.verifyMedication,
+    Permission.administerMedication,
+
+    Permission.viewHistory,
+  };
+
+  static const Set<Permission> _pharmacistPermissions = {
+    Permission.viewDashboard,
+
+    Permission.viewMedications,
+    Permission.manageMedications,
+
+    Permission.viewMedicationOrders,
+    Permission.dispenseMedication,
 
     Permission.viewHistory,
   };

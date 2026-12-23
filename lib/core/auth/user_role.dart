@@ -1,4 +1,4 @@
-enum UserRole { doctor, admin }
+enum UserRole { doctor, admin, nurse, pharmacist }
 
 extension UserRoleExtension on UserRole {
   String get displayName {
@@ -7,6 +7,10 @@ extension UserRoleExtension on UserRole {
         return 'Doctor';
       case UserRole.admin:
         return 'Administrator';
+      case UserRole.nurse:
+        return 'Nurse';
+      case UserRole.pharmacist:
+        return 'Pharmacist';
     }
   }
 
@@ -16,10 +20,18 @@ extension UserRoleExtension on UserRole {
         return 'Medical Staff';
       case UserRole.admin:
         return 'System Administrator';
+      case UserRole.nurse:
+        return 'Bedside Medication Administration';
+      case UserRole.pharmacist:
+        return 'Pharmacy & Dispensing';
     }
   }
 
   bool get isAdmin => this == UserRole.admin;
 
   bool get isDoctor => this == UserRole.doctor;
+
+  bool get isNurse => this == UserRole.nurse;
+
+  bool get isPharmacist => this == UserRole.pharmacist;
 }

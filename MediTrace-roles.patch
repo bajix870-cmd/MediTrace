@@ -1,0 +1,471 @@
+diff --git a/lib/app/app_shell.dart b/lib/app/app_shell.dart
+index 74e4781..14ab2dd 100644
+--- a/lib/app/app_shell.dart
++++ b/lib/app/app_shell.dart
+@@ -37,41 +37,49 @@ class _AppShellState extends State<AppShell> {
+       title: 'Dashboard',
+       icon: Icons.dashboard_outlined,
+       section: 'OVERVIEW',
++      permission: Permission.viewDashboard,
+     ),
+     _NavigationItem(
+       title: 'Patients',
+       icon: Icons.people_outline,
+       section: 'MANAGEMENT',
++      permission: Permission.viewPatients,
+     ),
+     _NavigationItem(
+       title: 'Medications',
+       icon: Icons.medication_outlined,
+       section: 'MANAGEMENT',
++      permission: Permission.viewMedications,
+     ),
+     _NavigationItem(
+       title: 'Medication Orders',
+       icon: Icons.assignment_outlined,
+       section: 'MANAGEMENT',
++      permission: Permission.viewMedicationOrders,
+     ),
+     _NavigationItem(
+       title: 'Verification',
+       icon: Icons.verified_user_outlined,
+       section: 'OPERATIONS',
++      permission: Permission.verifyMedication,
+     ),
+     _NavigationItem(
+       title: 'History',
+       icon: Icons.history,
+       section: 'OPERATIONS',
++      permission: Permission.viewHistory,
+     ),
+     _NavigationItem(
+       title: 'Devices',
+       icon: Icons.devices_outlined,
+       section: 'SYSTEM',
++      permission: Permission.manageDevices,
+     ),
+     _NavigationItem(
+       title: 'Settings',
+       icon: Icons.settings_outlined,
+       section: 'SYSTEM',
++      permission: Permission.manageSettings,
+     ),
+   ];
+ 
+@@ -94,17 +102,10 @@ class _AppShellState extends State<AppShell> {
+   // ROLE-BASED NAVIGATION
+   // --------------------------------------------------
+ 
+-  List<int> get _visibleNavigationIndices {
+-    if (AuthGuard.isAdmin) {
+-      return List.generate(_navigationItems.length, (index) => index);
+-    }
+-
+-    if (AuthGuard.isDoctor) {
+-      return [0, 1, 2, 3, 4, 5];
+-    }
+-
+-    return [];
+-  }
++  List<int> get _visibleNavigationIndices => [
++    for (int i = 0; i < _navigationItems.length; i++)
++      if (AuthGuard.can(_navigationItems[i].permission)) i,
++  ];
+ 
+   Widget _buildVisibleNavigationItems(bool compact) {
+     final indices = _visibleNavigationIndices;
+@@ -1053,10 +1054,12 @@ class _NavigationItem {
+   final String title;
+   final IconData icon;
+   final String section;
++  final Permission permission;
+ 
+   const _NavigationItem({
+     required this.title,
+     required this.icon,
+     required this.section,
++    required this.permission,
+   });
+ }
+diff --git a/lib/core/auth/auth_guard.dart b/lib/core/auth/auth_guard.dart
+index 3b9f1da..1a91fd7 100644
+--- a/lib/core/auth/auth_guard.dart
++++ b/lib/core/auth/auth_guard.dart
+@@ -16,8 +16,10 @@ enum Permission {
+   viewMedicationOrders,
+   createMedicationOrder,
+   manageMedicationOrders,
++  dispenseMedication,
+ 
+   verifyMedication,
++  administerMedication,
+ 
+   viewHistory,
+ 
+@@ -52,6 +54,14 @@ abstract final class AuthGuard {
+     return hasRole(UserRole.doctor);
+   }
+ 
++  static bool get isNurse {
++    return hasRole(UserRole.nurse);
++  }
++
++  static bool get isPharmacist {
++    return hasRole(UserRole.pharmacist);
++  }
++
+   static bool canAccess(List<UserRole> allowedRoles) {
+     final user = currentUser;
+ 
+@@ -69,15 +79,12 @@ abstract final class AuthGuard {
+       return false;
+     }
+ 
+-    if (user.role == UserRole.admin) {
+-      return true;
+-    }
+-
+-    if (user.role == UserRole.doctor) {
+-      return _doctorPermissions.contains(permission);
+-    }
+-
+-    return false;
++    return switch (user.role) {
++      UserRole.admin => true,
++      UserRole.doctor => _doctorPermissions.contains(permission),
++      UserRole.nurse => _nursePermissions.contains(permission),
++      UserRole.pharmacist => _pharmacistPermissions.contains(permission),
++    };
+   }
+ 
+   static bool canAny(List<Permission> permissions) {
+@@ -104,4 +111,27 @@ abstract final class AuthGuard {
+ 
+     Permission.viewHistory,
+   };
++
++  static const Set<Permission> _nursePermissions = {
++    Permission.viewDashboard,
++
++    Permission.viewPatients,
++
++    Permission.verifyMedication,
++    Permission.administerMedication,
++
++    Permission.viewHistory,
++  };
++
++  static const Set<Permission> _pharmacistPermissions = {
++    Permission.viewDashboard,
++
++    Permission.viewMedications,
++    Permission.manageMedications,
++
++    Permission.viewMedicationOrders,
++    Permission.dispenseMedication,
++
++    Permission.viewHistory,
++  };
+ }
+diff --git a/lib/core/auth/user_role.dart b/lib/core/auth/user_role.dart
+index 4c2fb08..f55187c 100644
+--- a/lib/core/auth/user_role.dart
++++ b/lib/core/auth/user_role.dart
+@@ -1,4 +1,4 @@
+-enum UserRole { doctor, admin }
++enum UserRole { doctor, admin, nurse, pharmacist }
+ 
+ extension UserRoleExtension on UserRole {
+   String get displayName {
+@@ -7,6 +7,10 @@ extension UserRoleExtension on UserRole {
+         return 'Doctor';
+       case UserRole.admin:
+         return 'Administrator';
++      case UserRole.nurse:
++        return 'Nurse';
++      case UserRole.pharmacist:
++        return 'Pharmacist';
+     }
+   }
+ 
+@@ -16,10 +20,18 @@ extension UserRoleExtension on UserRole {
+         return 'Medical Staff';
+       case UserRole.admin:
+         return 'System Administrator';
++      case UserRole.nurse:
++        return 'Bedside Medication Administration';
++      case UserRole.pharmacist:
++        return 'Pharmacy & Dispensing';
+     }
+   }
+ 
+   bool get isAdmin => this == UserRole.admin;
+ 
+   bool get isDoctor => this == UserRole.doctor;
++
++  bool get isNurse => this == UserRole.nurse;
++
++  bool get isPharmacist => this == UserRole.pharmacist;
+ }
+diff --git a/lib/features/authentication/data/mock_auth_service.dart b/lib/features/authentication/data/mock_auth_service.dart
+index 77a5f2e..88a8bea 100644
+--- a/lib/features/authentication/data/mock_auth_service.dart
++++ b/lib/features/authentication/data/mock_auth_service.dart
+@@ -29,6 +29,28 @@ class MockAuthService {
+       ),
+       password: 'Admin@123',
+     ),
++    _MockAccount(
++      user: AppUser(
++        id: 'NUR-001',
++        fullName: 'Nurse Emily Carter',
++        email: 'nurse@meditrace.com',
++        role: UserRole.nurse,
++        isActive: true,
++        createdAt: DateTime(2026, 1, 1),
++      ),
++      password: 'Nurse@123',
++    ),
++    _MockAccount(
++      user: AppUser(
++        id: 'PHA-001',
++        fullName: 'Pharmacist Omar Khalil',
++        email: 'pharmacist@meditrace.com',
++        role: UserRole.pharmacist,
++        isActive: true,
++        createdAt: DateTime(2026, 1, 1),
++      ),
++      password: 'Pharma@123',
++    ),
+   ];
+ 
+   Future<AppUser?> signIn({
+diff --git a/lib/features/authentication/presentation/screens/login_screen.dart b/lib/features/authentication/presentation/screens/login_screen.dart
+index ef38bfb..ad59260 100644
+--- a/lib/features/authentication/presentation/screens/login_screen.dart
++++ b/lib/features/authentication/presentation/screens/login_screen.dart
+@@ -272,9 +272,25 @@ class _LoginScreenState extends State<LoginScreen> {
+                 theme: theme,
+               ),
+               const SizedBox(width: 4),
++              _buildRoleOption(
++                role: UserRole.nurse,
++                label: 'Nurse',
++                icon: Icons.healing_outlined,
++                isSelected: _selectedRole == UserRole.nurse,
++                theme: theme,
++              ),
++              const SizedBox(width: 4),
++              _buildRoleOption(
++                role: UserRole.pharmacist,
++                label: 'Pharmacist',
++                icon: Icons.medication_outlined,
++                isSelected: _selectedRole == UserRole.pharmacist,
++                theme: theme,
++              ),
++              const SizedBox(width: 4),
+               _buildRoleOption(
+                 role: UserRole.admin,
+-                label: 'Administrator',
++                label: 'Admin',
+                 icon: Icons.admin_panel_settings_outlined,
+                 isSelected: _selectedRole == UserRole.admin,
+                 theme: theme,
+diff --git a/lib/features/dashboard/presentation/screens/dashboard_screen.dart b/lib/features/dashboard/presentation/screens/dashboard_screen.dart
+index a31f21e..443f4a5 100644
+--- a/lib/features/dashboard/presentation/screens/dashboard_screen.dart
++++ b/lib/features/dashboard/presentation/screens/dashboard_screen.dart
+@@ -2,6 +2,8 @@ import 'dart:math' as math;
+ 
+ import 'package:flutter/material.dart';
+ 
++import '../../../../core/auth/auth_guard.dart';
++import '../../../../core/auth/user_role.dart';
+ import '../../../../core/theme/app_colors.dart';
+ 
+ class DashboardScreen extends StatelessWidget {
+@@ -529,6 +531,184 @@ class DashboardScreen extends StatelessWidget {
+     );
+   }
+ 
++  // =========================================================
++  // ROLE SECTIONS
++  // One shared dashboard; each role only adds its own section here.
++  // =========================================================
++
++  List<Widget> _roleSections(BuildContext context) {
++    return switch (AuthGuard.currentUser?.role) {
++      UserRole.nurse => [_buildNurseDueSection(context)],
++      UserRole.pharmacist => [_buildPharmacistPendingSection(context)],
++      UserRole.doctor => [_buildDoctorOrdersSection(context)],
++      _ => const [],
++    };
++  }
++
++  Widget _buildNurseDueSection(BuildContext context) {
++    return _DashboardCard(
++      title: 'Due Now',
++      subtitle: 'Medications waiting for bedside verification',
++      trailing: TextButton.icon(
++        onPressed: onNewVerification,
++        icon: const Icon(Icons.nfc, size: 16),
++        label: const Text('Start Verification'),
++        style: TextButton.styleFrom(foregroundColor: AppColors.teal),
++      ),
++      child: Column(
++        children: [
++          const SizedBox(height: 12),
++          _roleTaskRow(
++            context,
++            icon: Icons.person_outline,
++            title: 'Sarah Ali',
++            subtitle: 'Paracetamol 500 mg — Oral',
++            trailingText: '09:00',
++            trailingColor: AppColors.teal,
++          ),
++          Divider(height: 18, color: _border(context)),
++          _roleTaskRow(
++            context,
++            icon: Icons.person_outline,
++            title: 'Ahmed Hassan',
++            subtitle: 'Amoxicillin 250 mg — Oral',
++            trailingText: '09:00',
++            trailingColor: AppColors.teal,
++          ),
++          Divider(height: 18, color: _border(context)),
++          _roleTaskRow(
++            context,
++            icon: Icons.person_outline,
++            title: 'Omar Saleh',
++            subtitle: 'Aspirin 100 mg — Oral',
++            trailingText: '10:00',
++            trailingColor: AppColors.warning,
++          ),
++        ],
++      ),
++    );
++  }
++
++  Widget _buildPharmacistPendingSection(BuildContext context) {
++    return _DashboardCard(
++      title: 'Pending Orders',
++      subtitle: 'Orders waiting for pharmacy review and dispensing',
++      child: Column(
++        children: [
++          const SizedBox(height: 12),
++          _roleTaskRow(
++            context,
++            icon: Icons.assignment_outlined,
++            title: 'MO-2026-002 — Sarah Williams',
++            subtitle: 'Amoxicillin 500 mg, every 12 hours',
++            trailingText: 'Pending',
++            trailingColor: AppColors.warning,
++          ),
++          Divider(height: 18, color: _border(context)),
++          _roleTaskRow(
++            context,
++            icon: Icons.assignment_outlined,
++            title: 'MO-2026-004 — Emily Davis',
++            subtitle: 'Omeprazole 20 mg, once daily',
++            trailingText: 'Pending',
++            trailingColor: AppColors.warning,
++          ),
++          Divider(height: 18, color: _border(context)),
++          _roleTaskRow(
++            context,
++            icon: Icons.check_circle_outline,
++            title: 'MO-2026-001 — James Anderson',
++            subtitle: 'Paracetamol 500 mg, every 8 hours',
++            trailingText: 'Ready',
++            trailingColor: AppColors.success,
++          ),
++        ],
++      ),
++    );
++  }
++
++  Widget _buildDoctorOrdersSection(BuildContext context) {
++    return _DashboardCard(
++      title: 'Your Orders',
++      subtitle: 'Latest orders and their pharmacy status',
++      child: Column(
++        children: [
++          const SizedBox(height: 12),
++          _roleTaskRow(
++            context,
++            icon: Icons.assignment_outlined,
++            title: 'MO-2026-001 — Paracetamol 500 mg',
++            subtitle: 'James Anderson — every 8 hours',
++            trailingText: 'At pharmacy',
++            trailingColor: AppColors.warning,
++          ),
++          Divider(height: 18, color: _border(context)),
++          _roleTaskRow(
++            context,
++            icon: Icons.check_circle_outline,
++            title: 'MO-2026-003 — Ibuprofen 400 mg',
++            subtitle: 'Michael Brown — completed course',
++            trailingText: 'Completed',
++            trailingColor: AppColors.success,
++          ),
++        ],
++      ),
++    );
++  }
++
++  Widget _roleTaskRow(
++    BuildContext context, {
++    required IconData icon,
++    required String title,
++    required String subtitle,
++    required String trailingText,
++    required Color trailingColor,
++  }) {
++    return Row(
++      children: [
++        Container(
++          width: 38,
++          height: 38,
++          decoration: BoxDecoration(
++            color: _tealTint(context),
++            borderRadius: BorderRadius.circular(10),
++          ),
++          child: Icon(icon, size: 19, color: AppColors.teal),
++        ),
++        const SizedBox(width: 12),
++        Expanded(
++          child: Column(
++            crossAxisAlignment: CrossAxisAlignment.start,
++            children: [
++              Text(
++                title,
++                style: TextStyle(
++                  color: _primaryText(context),
++                  fontSize: 13,
++                  fontWeight: FontWeight.w700,
++                ),
++              ),
++              const SizedBox(height: 2),
++              Text(
++                subtitle,
++                style: TextStyle(color: _secondaryText(context), fontSize: 11),
++              ),
++            ],
++          ),
++        ),
++        const SizedBox(width: 12),
++        Text(
++          trailingText,
++          style: TextStyle(
++            color: trailingColor,
++            fontSize: 12,
++            fontWeight: FontWeight.w700,
++          ),
++        ),
++      ],
++    );
++  }
++
+   // =========================================================
+   // BOTTOM SECTION
+   // =========================================================

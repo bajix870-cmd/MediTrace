@@ -37,41 +37,49 @@ class _AppShellState extends State<AppShell> {
       title: 'Dashboard',
       icon: Icons.dashboard_outlined,
       section: 'OVERVIEW',
+      permission: Permission.viewDashboard,
     ),
     _NavigationItem(
       title: 'Patients',
       icon: Icons.people_outline,
       section: 'MANAGEMENT',
+      permission: Permission.viewPatients,
     ),
     _NavigationItem(
       title: 'Medications',
       icon: Icons.medication_outlined,
       section: 'MANAGEMENT',
+      permission: Permission.viewMedications,
     ),
     _NavigationItem(
       title: 'Medication Orders',
       icon: Icons.assignment_outlined,
       section: 'MANAGEMENT',
+      permission: Permission.viewMedicationOrders,
     ),
     _NavigationItem(
       title: 'Verification',
       icon: Icons.verified_user_outlined,
       section: 'OPERATIONS',
+      permission: Permission.verifyMedication,
     ),
     _NavigationItem(
       title: 'History',
       icon: Icons.history,
       section: 'OPERATIONS',
+      permission: Permission.viewHistory,
     ),
     _NavigationItem(
       title: 'Devices',
       icon: Icons.devices_outlined,
       section: 'SYSTEM',
+      permission: Permission.manageDevices,
     ),
     _NavigationItem(
       title: 'Settings',
       icon: Icons.settings_outlined,
       section: 'SYSTEM',
+      permission: Permission.manageSettings,
     ),
   ];
 
@@ -94,17 +102,10 @@ class _AppShellState extends State<AppShell> {
   // ROLE-BASED NAVIGATION
   // --------------------------------------------------
 
-  List<int> get _visibleNavigationIndices {
-    if (AuthGuard.isAdmin) {
-      return List.generate(_navigationItems.length, (index) => index);
-    }
-
-    if (AuthGuard.isDoctor) {
-      return [0, 1, 2, 3, 4, 5];
-    }
-
-    return [];
-  }
+  List<int> get _visibleNavigationIndices => [
+    for (int i = 0; i < _navigationItems.length; i++)
+      if (AuthGuard.can(_navigationItems[i].permission)) i,
+  ];
 
   Widget _buildVisibleNavigationItems(bool compact) {
     final indices = _visibleNavigationIndices;
@@ -1053,10 +1054,12 @@ class _NavigationItem {
   final String title;
   final IconData icon;
   final String section;
+  final Permission permission;
 
   const _NavigationItem({
     required this.title,
     required this.icon,
     required this.section,
+    required this.permission,
   });
 }

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/auth/auth_guard.dart';
+import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -55,6 +57,10 @@ class DashboardScreen extends StatelessWidget {
               _buildAnalytics(context, width),
               const SizedBox(height: 24),
               _buildMonitoring(context, width),
+              for (final section in _roleSections(context)) ...[
+                const SizedBox(height: 24),
+                section,
+              ],
               const SizedBox(height: 24),
               _buildBottomSection(context, width),
               const SizedBox(height: 20),
@@ -526,6 +532,184 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  // =========================================================
+  // ROLE SECTIONS
+  // One shared dashboard; each role only adds its own section here.
+  // =========================================================
+
+  List<Widget> _roleSections(BuildContext context) {
+    return switch (AuthGuard.currentUser?.role) {
+      UserRole.nurse => [_buildNurseDueSection(context)],
+      UserRole.pharmacist => [_buildPharmacistPendingSection(context)],
+      UserRole.doctor => [_buildDoctorOrdersSection(context)],
+      _ => const [],
+    };
+  }
+
+  Widget _buildNurseDueSection(BuildContext context) {
+    return _DashboardCard(
+      title: 'Due Now',
+      subtitle: 'Medications waiting for bedside verification',
+      trailing: TextButton.icon(
+        onPressed: onNewVerification,
+        icon: const Icon(Icons.nfc, size: 16),
+        label: const Text('Start Verification'),
+        style: TextButton.styleFrom(foregroundColor: AppColors.teal),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          _roleTaskRow(
+            context,
+            icon: Icons.person_outline,
+            title: 'Sarah Ali',
+            subtitle: 'Paracetamol 500 mg — Oral',
+            trailingText: '09:00',
+            trailingColor: AppColors.teal,
+          ),
+          Divider(height: 18, color: _border(context)),
+          _roleTaskRow(
+            context,
+            icon: Icons.person_outline,
+            title: 'Ahmed Hassan',
+            subtitle: 'Amoxicillin 250 mg — Oral',
+            trailingText: '09:00',
+            trailingColor: AppColors.teal,
+          ),
+          Divider(height: 18, color: _border(context)),
+          _roleTaskRow(
+            context,
+            icon: Icons.person_outline,
+            title: 'Omar Saleh',
+            subtitle: 'Aspirin 100 mg — Oral',
+            trailingText: '10:00',
+            trailingColor: AppColors.warning,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPharmacistPendingSection(BuildContext context) {
+    return _DashboardCard(
+      title: 'Pending Orders',
+      subtitle: 'Orders waiting for pharmacy review and dispensing',
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          _roleTaskRow(
+            context,
+            icon: Icons.assignment_outlined,
+            title: 'MO-2026-002 — Sarah Williams',
+            subtitle: 'Amoxicillin 500 mg, every 12 hours',
+            trailingText: 'Pending',
+            trailingColor: AppColors.warning,
+          ),
+          Divider(height: 18, color: _border(context)),
+          _roleTaskRow(
+            context,
+            icon: Icons.assignment_outlined,
+            title: 'MO-2026-004 — Emily Davis',
+            subtitle: 'Omeprazole 20 mg, once daily',
+            trailingText: 'Pending',
+            trailingColor: AppColors.warning,
+          ),
+          Divider(height: 18, color: _border(context)),
+          _roleTaskRow(
+            context,
+            icon: Icons.check_circle_outline,
+            title: 'MO-2026-001 — James Anderson',
+            subtitle: 'Paracetamol 500 mg, every 8 hours',
+            trailingText: 'Ready',
+            trailingColor: AppColors.success,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDoctorOrdersSection(BuildContext context) {
+    return _DashboardCard(
+      title: 'Your Orders',
+      subtitle: 'Latest orders and their pharmacy status',
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          _roleTaskRow(
+            context,
+            icon: Icons.assignment_outlined,
+            title: 'MO-2026-001 — Paracetamol 500 mg',
+            subtitle: 'James Anderson — every 8 hours',
+            trailingText: 'At pharmacy',
+            trailingColor: AppColors.warning,
+          ),
+          Divider(height: 18, color: _border(context)),
+          _roleTaskRow(
+            context,
+            icon: Icons.check_circle_outline,
+            title: 'MO-2026-003 — Ibuprofen 400 mg',
+            subtitle: 'Michael Brown — completed course',
+            trailingText: 'Completed',
+            trailingColor: AppColors.success,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _roleTaskRow(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String trailingText,
+    required Color trailingColor,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: _tint(context),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 19, color: AppColors.teal),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: _primaryText(context),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(color: _secondaryText(context), fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          trailingText,
+          style: TextStyle(
+            color: trailingColor,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 
