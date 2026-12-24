@@ -6,6 +6,7 @@ import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../medication_tracking/data/tracking_store.dart';
+import 'dashboard_detail_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final VoidCallback? onNewVerification;
@@ -41,6 +42,15 @@ class DashboardScreen extends StatelessWidget {
 
   Color _tint(BuildContext context) =>
       _isDark(context) ? AppColors.darkTealTint : AppColors.tealTint;
+
+  /// Every dashboard card/stat opens its full-detail page here.
+  void _openDetail(BuildContext context, DashboardDetailKind kind) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DashboardDetailScreen(kind: kind),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,34 +110,37 @@ class DashboardScreen extends StatelessWidget {
       ],
     );
 
-    final status = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: _tint(context),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: AppColors.teal.withValues(alpha: 0.22)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: AppColors.success,
-              shape: BoxShape.circle,
+    final status = GestureDetector(
+      onTap: () => _openDetail(context, DashboardDetailKind.systemActivity),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: _tint(context),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: AppColors.teal.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: AppColors.success,
+                shape: BoxShape.circle,
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'System Operational',
-            style: TextStyle(
-              color: _primaryText(context),
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+            const SizedBox(width: 8),
+            Text(
+              'System Operational',
+              style: TextStyle(
+                color: _primaryText(context),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -158,6 +171,7 @@ class DashboardScreen extends StatelessWidget {
         subtitle: 'Registered patients',
         icon: Icons.people_outline,
         trend: '+12%',
+        detail: DashboardDetailKind.patients,
       ),
       const _StatData(
         title: 'Medications',
@@ -165,6 +179,7 @@ class DashboardScreen extends StatelessWidget {
         subtitle: 'Available medications',
         icon: Icons.medication_outlined,
         trend: '+4%',
+        detail: DashboardDetailKind.medications,
       ),
       const _StatData(
         title: 'Successful Checks',
@@ -172,6 +187,7 @@ class DashboardScreen extends StatelessWidget {
         subtitle: 'Verified successfully',
         icon: Icons.verified_outlined,
         trend: '+8.2%',
+        detail: DashboardDetailKind.successfulChecks,
       ),
       const _StatData(
         title: 'Failed Checks',
@@ -180,6 +196,7 @@ class DashboardScreen extends StatelessWidget {
         icon: Icons.gpp_bad_outlined,
         alert: true,
         trend: 'Review',
+        detail: DashboardDetailKind.failedChecks,
       ),
     ];
 
@@ -204,6 +221,7 @@ class DashboardScreen extends StatelessWidget {
               width: cardWidth,
               child: _StatCard(
                 data: stat,
+                onTap: () => _openDetail(context, stat.detail),
                 surface: _surface(context),
                 border: _border(context),
                 primary: _primaryText(context),
@@ -254,6 +272,7 @@ class DashboardScreen extends StatelessWidget {
 
     return _DashboardCard(
       title: 'Verification Activity',
+      onTap: () => _openDetail(context, DashboardDetailKind.activityChart),
       subtitle: 'Successful and failed checks this week',
       trailing: _PeriodLabel(
         label: 'This Week',
@@ -297,6 +316,7 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildResultDistribution(BuildContext context) {
     return _DashboardCard(
       title: 'Verification Results',
+      onTap: () => _openDetail(context, DashboardDetailKind.resultsChart),
       subtitle: 'Distribution of verification outcomes',
       trailing: _PeriodLabel(label: 'Overview', icon: Icons.insights_outlined),
       child: Column(
@@ -422,6 +442,7 @@ class DashboardScreen extends StatelessWidget {
 
     return _DashboardCard(
       title: 'System Activity',
+      onTap: () => _openDetail(context, DashboardDetailKind.systemActivity),
       subtitle: 'Verification volume throughout the day',
       trailing: _PeriodLabel(label: 'Today', icon: Icons.schedule_outlined),
       child: Column(
@@ -505,6 +526,7 @@ class DashboardScreen extends StatelessWidget {
 
     return _DashboardCard(
       title: 'Priority Queue',
+      onTap: () => _openDetail(context, DashboardDetailKind.priorityQueue),
       subtitle: 'Cases requiring attention',
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -556,10 +578,11 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildNurseDueSection(BuildContext context) {
     return _DashboardCard(
       title: 'Due Now',
+      onTap: () => _openDetail(context, DashboardDetailKind.nurseDue),
       subtitle: 'Treatments waiting for nurse administration',
       trailing: TextButton.icon(
         onPressed: onNewVerification,
-        icon: const Icon(Icons.nfc, size: 16),
+        icon: const Icon(Icons.fact_check_outlined, size: 16),
         label: const Text('Medication Tracking'),
         style: TextButton.styleFrom(foregroundColor: AppColors.teal),
       ),
@@ -600,6 +623,7 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildPharmacistPendingSection(BuildContext context) {
     return _DashboardCard(
       title: 'Pending Orders',
+      onTap: () => _openDetail(context, DashboardDetailKind.pharmacistPending),
       subtitle: 'Orders waiting for pharmacy review and dispensing',
       child: Column(
         children: [
@@ -638,6 +662,7 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildDoctorOrdersSection(BuildContext context) {
     return _DashboardCard(
       title: 'Your Orders',
+      onTap: () => _openDetail(context, DashboardDetailKind.doctorOrders),
       subtitle: 'Latest orders and their pharmacy status',
       child: Column(
         children: [
@@ -785,8 +810,10 @@ class DashboardScreen extends StatelessWidget {
     return _DashboardCard(
       title: 'Recent Activity',
       subtitle: 'Latest treatment tracking activity',
+      onTap: () => _openDetail(context, DashboardDetailKind.recentActivity),
       trailing: TextButton(
-        onPressed: () {},
+        onPressed: () =>
+            _openDetail(context, DashboardDetailKind.recentActivity),
         child: const Text(
           'View All',
           style: TextStyle(
@@ -861,6 +888,7 @@ class DashboardScreen extends StatelessWidget {
 
     return _DashboardCard(
       title: 'Wristbands Status',
+      onTap: () => _openDetail(context, DashboardDetailKind.wristbands),
       subtitle: 'One smart wristband per patient',
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1143,12 +1171,14 @@ class _DashboardCard extends StatefulWidget {
   final String subtitle;
   final Widget? trailing;
   final Widget child;
+  final VoidCallback? onTap;
 
   const _DashboardCard({
     required this.title,
     required this.subtitle,
     required this.child,
     this.trailing,
+    this.onTap,
   });
 
   @override
@@ -1173,64 +1203,72 @@ class _DashboardCardState extends State<_DashboardCard> {
     final border = isDark ? AppColors.darkBorder : AppColors.border;
 
     return MouseRegion(
+      cursor: widget.onTap == null
+          ? MouseCursor.defer
+          : SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        width: double.infinity,
-        padding: const EdgeInsets.all(19),
-        transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: _isHovered ? AppColors.teal.withValues(alpha: 0.45) : border,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: isDark
-                    ? (_isHovered ? 0.20 : 0.12)
-                    : (_isHovered ? 0.09 : 0.045),
-              ),
-              blurRadius: _isHovered ? 22 : 14,
-              offset: Offset(0, _isHovered ? 7 : 4),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: double.infinity,
+          padding: const EdgeInsets.all(19),
+          transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: _isHovered
+                  ? AppColors.teal.withValues(alpha: 0.45)
+                  : border,
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: TextStyle(
-                          color: primary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        widget.subtitle,
-                        style: TextStyle(color: secondary, fontSize: 10),
-                      ),
-                    ],
-                  ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: isDark
+                      ? (_isHovered ? 0.20 : 0.12)
+                      : (_isHovered ? 0.09 : 0.045),
                 ),
-                if (widget.trailing != null) widget.trailing!,
-              ],
-            ),
-            widget.child,
-          ],
+                blurRadius: _isHovered ? 22 : 14,
+                offset: Offset(0, _isHovered ? 7 : 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          style: TextStyle(
+                            color: primary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          widget.subtitle,
+                          style: TextStyle(color: secondary, fontSize: 10),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (widget.trailing != null) widget.trailing!,
+                ],
+              ),
+              widget.child,
+            ],
+          ),
         ),
       ),
     );
@@ -1294,6 +1332,7 @@ class _StatData {
   final IconData icon;
   final bool alert;
   final String trend;
+  final DashboardDetailKind detail;
 
   const _StatData({
     required this.title,
@@ -1301,6 +1340,7 @@ class _StatData {
     required this.subtitle,
     required this.icon,
     required this.trend,
+    required this.detail,
     this.alert = false,
   });
 }
@@ -1316,6 +1356,7 @@ class _StatCard extends StatefulWidget {
   final Color primary;
   final Color secondary;
   final Color tint;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.data,
@@ -1324,6 +1365,7 @@ class _StatCard extends StatefulWidget {
     required this.primary,
     required this.secondary,
     required this.tint,
+    this.onTap,
   });
 
   @override
@@ -1345,117 +1387,123 @@ class _StatCardState extends State<_StatCard> {
         : widget.tint;
 
     return MouseRegion(
+      cursor: widget.onTap == null
+          ? MouseCursor.defer
+          : SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        transform: Matrix4.translationValues(0, _isHovered ? -4 : 0, 0),
-        decoration: BoxDecoration(
-          color: widget.surface,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: _isHovered ? accent.withValues(alpha: 0.5) : widget.border,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: isDark
-                    ? (_isHovered ? 0.22 : 0.13)
-                    : (_isHovered ? 0.10 : 0.045),
-              ),
-              blurRadius: _isHovered ? 23 : 15,
-              offset: Offset(0, _isHovered ? 8 : 4),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _isHovered ? -4 : 0, 0),
+          decoration: BoxDecoration(
+            color: widget.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: _isHovered ? accent.withValues(alpha: 0.5) : widget.border,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(15),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  height: _isHovered ? 4 : 3,
-                  color: accent.withValues(alpha: _isHovered ? 1 : 0.65),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: isDark
+                      ? (_isHovered ? 0.22 : 0.13)
+                      : (_isHovered ? 0.10 : 0.045),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(17, 19, 17, 17),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data.title,
-                            style: TextStyle(
-                              color: widget.secondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: iconBackground,
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: Icon(data.icon, color: accent, size: 20),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 17),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data.value,
-                            style: TextStyle(
-                              color: widget.primary,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.8,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            data.trend,
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      data.subtitle,
-                      style: TextStyle(color: widget.secondary, fontSize: 10),
-                    ),
-                  ],
-                ),
+                blurRadius: _isHovered ? 23 : 15,
+                offset: Offset(0, _isHovered ? 8 : 4),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    height: _isHovered ? 4 : 3,
+                    color: accent.withValues(alpha: _isHovered ? 1 : 0.65),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(17, 19, 17, 17),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              data.title,
+                              style: TextStyle(
+                                color: widget.secondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: iconBackground,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Icon(data.icon, color: accent, size: 20),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 17),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              data.value,
+                              style: TextStyle(
+                                color: widget.primary,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              data.trend,
+                              style: TextStyle(
+                                color: accent,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        data.subtitle,
+                        style: TextStyle(color: widget.secondary, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

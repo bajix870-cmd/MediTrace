@@ -284,6 +284,12 @@ class _AppShellState extends State<AppShell> {
               ? Drawer(
                   width: 280,
                   backgroundColor: const Color(0xFF14363D),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(28),
+                      bottomRight: Radius.circular(28),
+                    ),
+                  ),
                   child: _buildSidebar(compact: false),
                 )
               : null,
@@ -292,10 +298,17 @@ class _AppShellState extends State<AppShell> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!isMobile)
-                  SizedBox(
-                    width: sidebarWidth,
-                    child: _buildSidebar(compact: isCompact),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 6, 12),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: SizedBox(
+                        width: sidebarWidth,
+                        child: _buildSidebar(compact: isCompact),
+                      ),
+                    ),
                   ),
+                if (!isMobile) const SizedBox(width: 6),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
