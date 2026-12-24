@@ -578,129 +578,140 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           if (items.isEmpty)
             _buildEmptyState(context)
           else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                headingRowHeight: 48,
-                dataRowMinHeight: 66,
-                dataRowMaxHeight: 76,
-                columnSpacing: 26,
-                horizontalMargin: 20,
-                headingTextStyle: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: _secondaryText(context),
-                ),
-                dataTextStyle: TextStyle(
-                  fontSize: 12,
-                  color: _primaryText(context),
-                ),
-                columns: const [
-                  DataColumn(label: Text('MEDICATION')),
-                  DataColumn(label: Text('CATEGORY')),
-                  DataColumn(label: Text('DOSAGE')),
-                  DataColumn(label: Text('FORM')),
-                  DataColumn(label: Text('MANUFACTURER')),
-                  DataColumn(label: Text('STOCK')),
-                  DataColumn(label: Text('EXPIRY DATE')),
-                  DataColumn(label: Text('STATUS')),
-                  DataColumn(label: Text('ACTIONS')),
-                ],
-                rows: items.map((medication) {
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        SizedBox(
-                          width: 150,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                medication.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: _primaryText(context),
-                                  fontSize: 12,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                medication.genericName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: _secondaryText(context),
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: DataTable(
+                      headingRowHeight: 48,
+                      dataRowMinHeight: 66,
+                      dataRowMaxHeight: 76,
+                      columnSpacing: 26,
+                      horizontalMargin: 20,
+                      headingTextStyle: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _secondaryText(context),
                       ),
-                      DataCell(Text(medication.category)),
-                      DataCell(Text(medication.dosage)),
-                      DataCell(Text(medication.form)),
-                      DataCell(Text(medication.manufacturer)),
-                      DataCell(
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${medication.stock} units',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                      dataTextStyle: TextStyle(
+                        fontSize: 12,
+                        color: _primaryText(context),
+                      ),
+                      columns: const [
+                        DataColumn(label: Text('MEDICATION')),
+                        DataColumn(label: Text('CATEGORY')),
+                        DataColumn(label: Text('DOSAGE')),
+                        DataColumn(label: Text('FORM')),
+                        DataColumn(label: Text('MANUFACTURER')),
+                        DataColumn(label: Text('STOCK')),
+                        DataColumn(label: Text('EXPIRY DATE')),
+                        DataColumn(label: Text('STATUS')),
+                        DataColumn(label: Text('ACTIONS')),
+                      ],
+                      rows: items.map((medication) {
+                        return DataRow(
+                          cells: [
+                            DataCell(
+                              SizedBox(
+                                width: 150,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      medication.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: _primaryText(context),
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      medication.genericName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: _secondaryText(context),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Text(
-                              'Min: ${medication.minimumStock}',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: _secondaryText(context),
+                            DataCell(Text(medication.category)),
+                            DataCell(Text(medication.dosage)),
+                            DataCell(Text(medication.form)),
+                            DataCell(Text(medication.manufacturer)),
+                            DataCell(
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${medication.stock} units',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Min: ${medication.minimumStock}',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: _secondaryText(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            DataCell(Text(_formatDate(medication.expiryDate))),
+                            DataCell(_buildStockBadge(medication)),
+                            DataCell(
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _actionButton(
+                                    context,
+                                    Icons.visibility_outlined,
+                                    'View',
+                                    () => _showDetails(medication),
+                                  ),
+                                  if (AuthGuard.can(
+                                    Permission.manageMedications,
+                                  ))
+                                    _actionButton(
+                                      context,
+                                      Icons.edit_outlined,
+                                      'Edit',
+                                      () => _showMedicationDialog(
+                                        medication: medication,
+                                      ),
+                                    ),
+                                  if (AuthGuard.can(
+                                    Permission.manageMedications,
+                                  ))
+                                    _actionButton(
+                                      context,
+                                      Icons.delete_outline,
+                                      'Delete',
+                                      () => _confirmDelete(medication),
+                                      color: AppColors.error,
+                                    ),
+                                ],
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                      DataCell(Text(_formatDate(medication.expiryDate))),
-                      DataCell(_buildStockBadge(medication)),
-                      DataCell(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _actionButton(
-                              context,
-                              Icons.visibility_outlined,
-                              'View',
-                              () => _showDetails(medication),
-                            ),
-                            if (AuthGuard.can(Permission.manageMedications))
-                              _actionButton(
-                                context,
-                                Icons.edit_outlined,
-                                'Edit',
-                                () => _showMedicationDialog(
-                                  medication: medication,
-                                ),
-                              ),
-                            if (AuthGuard.can(Permission.manageMedications))
-                              _actionButton(
-                                context,
-                                Icons.delete_outline,
-                                'Delete',
-                                () => _confirmDelete(medication),
-                                color: AppColors.error,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-              ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                );
+              },
             ),
           Divider(height: 1, color: _border(context)),
           Padding(

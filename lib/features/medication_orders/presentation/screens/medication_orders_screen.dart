@@ -591,126 +591,133 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           if (items.isEmpty)
             _buildEmptyState()
           else
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                headingRowColor: WidgetStatePropertyAll(_subtle(context)),
-                dataRowColor: WidgetStatePropertyAll(_surface(context)),
-                dividerThickness: 0.5,
-                border: TableBorder(
-                  horizontalInside: BorderSide(
-                    color: _border(context),
-                    width: 0.5,
-                  ),
-                ),
-                headingRowHeight: 48,
-                dataRowMinHeight: 66,
-                dataRowMaxHeight: 76,
-                columnSpacing: 26,
-                horizontalMargin: 20,
-                headingTextStyle: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: _secondaryText(context),
-                ),
-                dataTextStyle: TextStyle(
-                  fontSize: 12,
-                  color: _primaryText(context),
-                ),
-                columns: const [
-                  DataColumn(label: Text('ORDER ID')),
-                  DataColumn(label: Text('PATIENT')),
-                  DataColumn(label: Text('MEDICATION')),
-                  DataColumn(label: Text('DOSAGE')),
-                  DataColumn(label: Text('FREQUENCY')),
-                  DataColumn(label: Text('START DATE')),
-                  DataColumn(label: Text('END DATE')),
-                  DataColumn(label: Text('PRIORITY')),
-                  DataColumn(label: Text('STATUS')),
-                  DataColumn(label: Text('ACTIONS')),
-                ],
-                rows: items.map((order) {
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        Text(
-                          order.id,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.teal,
-                          ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: DataTable(
+                      headingRowColor: WidgetStatePropertyAll(_subtle(context)),
+                      dataRowColor: WidgetStatePropertyAll(_surface(context)),
+                      dividerThickness: 0.5,
+                      border: TableBorder(
+                        horizontalInside: BorderSide(
+                          color: _border(context),
+                          width: 0.5,
                         ),
                       ),
-                      DataCell(
-                        SizedBox(
-                          width: 145,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                      headingRowHeight: 48,
+                      dataRowMinHeight: 66,
+                      dataRowMaxHeight: 76,
+                      columnSpacing: 26,
+                      horizontalMargin: 20,
+                      headingTextStyle: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _secondaryText(context),
+                      ),
+                      dataTextStyle: TextStyle(
+                        fontSize: 12,
+                        color: _primaryText(context),
+                      ),
+                      columns: const [
+                        DataColumn(label: Text('ORDER ID')),
+                        DataColumn(label: Text('PATIENT')),
+                        DataColumn(label: Text('MEDICATION')),
+                        DataColumn(label: Text('DOSAGE')),
+                        DataColumn(label: Text('FREQUENCY')),
+                        DataColumn(label: Text('START DATE')),
+                        DataColumn(label: Text('END DATE')),
+                        DataColumn(label: Text('PRIORITY')),
+                        DataColumn(label: Text('STATUS')),
+                        DataColumn(label: Text('ACTIONS')),
+                      ],
+                      rows: items.map((order) {
+                        return DataRow(
+                          cells: [
+                            DataCell(
                               Text(
-                                order.patientName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
+                                order.id,
+                                style: const TextStyle(
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: _primaryText(context),
+                                  color: AppColors.teal,
                                 ),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                order.patientId,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: _secondaryText(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      DataCell(Text(order.medication)),
-                      DataCell(Text(order.dosage)),
-                      DataCell(Text(order.frequency)),
-                      DataCell(Text(_formatDate(order.startDate))),
-                      DataCell(Text(_formatDate(order.endDate))),
-                      DataCell(_buildPriorityBadge(order.priority)),
-                      DataCell(_buildStatusBadge(order.status)),
-                      DataCell(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _actionButton(
-                              Icons.visibility_outlined,
-                              'View',
-                              () => _showDetails(order),
                             ),
-                            if (AuthGuard.can(
-                              Permission.manageMedicationOrders,
-                            ))
-                              _actionButton(
-                                Icons.edit_outlined,
-                                'Edit',
-                                () => _showOrderDialog(order: order),
+                            DataCell(
+                              SizedBox(
+                                width: 145,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      order.patientName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: _primaryText(context),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      order.patientId,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: _secondaryText(context),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            if (AuthGuard.can(
-                              Permission.manageMedicationOrders,
-                            ))
-                              _actionButton(
-                                Icons.delete_outline,
-                                'Delete',
-                                () => _confirmDelete(order),
-                                color: AppColors.error,
+                            ),
+                            DataCell(Text(order.medication)),
+                            DataCell(Text(order.dosage)),
+                            DataCell(Text(order.frequency)),
+                            DataCell(Text(_formatDate(order.startDate))),
+                            DataCell(Text(_formatDate(order.endDate))),
+                            DataCell(_buildPriorityBadge(order.priority)),
+                            DataCell(_buildStatusBadge(order.status)),
+                            DataCell(
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _actionButton(
+                                    Icons.visibility_outlined,
+                                    'View',
+                                    () => _showDetails(order),
+                                  ),
+                                  if (AuthGuard.can(
+                                    Permission.manageMedicationOrders,
+                                  ))
+                                    _actionButton(
+                                      Icons.edit_outlined,
+                                      'Edit',
+                                      () => _showOrderDialog(order: order),
+                                    ),
+                                  if (AuthGuard.can(
+                                    Permission.manageMedicationOrders,
+                                  ))
+                                    _actionButton(
+                                      Icons.delete_outline,
+                                      'Delete',
+                                      () => _confirmDelete(order),
+                                      color: AppColors.error,
+                                    ),
+                                ],
                               ),
+                            ),
                           ],
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-              ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                );
+              },
             ),
           Divider(height: 1, color: _border(context)),
           Padding(
