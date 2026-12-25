@@ -2,17 +2,35 @@
 
 Flutter frontend for hospital medication safety tracking. This build
 continues the original MediTrace codebase (grouped dark-teal sidebar,
-role-based navigation, mock authentication) and adds the treatment
+role-based navigation, demo/backend authentication) and adds the treatment
 tracking workflow, smart wristbands, and admin user/permission
 management.
 
 ## Run
+
+Start the demo backend first (Python 3.10+ is required; no pip packages):
+
+```bat
+backend\run.bat
+```
+
+Or use `py backend\server.py` on Windows / `python3 backend/server.py` on
+macOS/Linux. It listens on port 8000 and creates `backend/meditrace.db`.
+
+Then run Flutter:
 
 ```bash
 flutter pub get
 flutter run
 # or for web:
 flutter run -d chrome
+```
+
+The app tries `http://localhost:8000` first and keeps the offline demo login if
+the server is unavailable. For another computer/phone on the same network:
+
+```bash
+flutter run -d chrome --dart-define=API_URL=http://192.168.1.20:8000
 ```
 
 ## Demo accounts
@@ -76,7 +94,8 @@ hardware phase.
 Under **SYSTEM → Users & Permissions** (administrator only):
 
 - Add, edit, deactivate and delete doctor / nurse / pharmacist /
-  administrator accounts. Accounts persist on this device.
+  administrator accounts. With the backend running they persist in SQLite;
+  the original offline demo store remains as a fallback.
 - Toggle each clinical role's permission set; changes apply
   immediately to the sidebar and action buttons.
 - The administrator role is fixed at full system access.
@@ -84,16 +103,22 @@ Under **SYSTEM → Users & Permissions** (administrator only):
   roles: doctor creates prescriptions, pharmacist confirms
   availability, nurse administers.
 
-UI gating is a convenience only — in the backend phase the server
-owns users/permissions and re-checks every permission on the server.
+UI gating is a convenience only — the backend re-checks the clinical roles on
+every protected request. Custom permission overrides remain local until their
+server table is added.
 
-## Notes
+## Backend milestone and notes
 
-- Frontend/demo phase only: users, patients, medications, wristbands
-  and treatments are in-memory demo data (users/permissions persist
-  locally via `shared_preferences`).
+- With the backend running, authentication, the shared tracking store and
+  wristband operations use the REST API and SQLite. If it is unavailable, the
+  original local demo fallback remains available.
+- The separate Patients, Medications and Medication Orders management screens
+  still use their existing demo lists; they will be migrated to the same backend
+  models in the next backend step. Custom role-permission overrides also remain
+  a frontend demo setting until their server table is added.
 - The `TrackingStore` in
-  `lib/features/medication_tracking/data/tracking_store.dart` is the
-  single source shared by Medication Tracking, Wristbands and the
-  dashboard card; the backend phase replaces it with an API client
-  behind the same surface.
+  `lib/features/medication_tracking/data/tracking_store.dart` is the shared
+  source for Medication Tracking, Wristbands and the dashboard card.
+- `POST /api/devices/telemetry` is the BLE boundary for the hardware phase. It
+  accepts telemetry only and cannot confirm or administer a dose; the nurse's
+  Medication Tracking action remains the only dose-confirmation path.

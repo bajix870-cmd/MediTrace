@@ -335,7 +335,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 child: Text('Cancel'.tr),
               ),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   final current = currentController.text;
                   final next = newController.text;
                   final confirm = confirmController.text;
@@ -352,7 +352,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     );
                     return;
                   }
-                  final ok = MockAuthService.instance.changePassword(
+                  final ok = await MockAuthService.instance.changePassword(
                     userId: user.id,
                     currentPassword: current,
                     newPassword: next,

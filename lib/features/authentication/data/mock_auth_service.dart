@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/auth/user_role.dart';
 import '../domain/entities/app_user.dart';
 
@@ -14,19 +15,80 @@ import '../domain/entities/app_user.dart';
 /// on this device. Passwords are kept in-memory as demo plaintext —
 /// this is NOT real security; the backend replaces this class.
 class MockAuthService extends ChangeNotifier {
-  MockAuthService._();
+  MockAuthService._() {
+    _localAccounts = _seedAccounts();
+    _accounts = _localAccounts;
+  }
 
   static final MockAuthService instance = MockAuthService._();
 
   static const _storageKey = 'medi_trace_users_v1';
 
-  List<_MockAccount> _accounts = _seedAccounts();
+  late List<_MockAccount> _localAccounts;
+  late List<_MockAccount> _accounts;
+  bool _remoteMode = false;
 
   /// Last successful sign-in per user on this device (session memory;
   /// the backend will own this timestamp in a later phase).
   final Map<String, DateTime> _lastSignInAt = {};
 
   DateTime? lastSignInAtFor(String userId) => _lastSignInAt[userId];
+
+  bool get isRemoteMode => _remoteMode;
+
+  /// Runs a backend write without changing the existing synchronous UI API.
+  /// The local optimistic state remains available if the demo server is down.
+  void _runBackend(Future<void> Function() action) {
+    if (!ApiClient.instance.isBackendSession) return;
+    unawaited(() async {
+      try {
+        await action();
+      } catch (_) {
+        // If the server is reachable but rejected the write, restore its
+        // authoritative users instead of leaving a divergent local list.
+        try {
+          final snapshot = await ApiClient.instance.bootstrap();
+          final users = (snapshot['users'] as List? ?? const [])
+              .map(
+                (entry) =>
+                    userFromJson(Map<String, dynamic>.from(entry as Map)),
+              )
+              .toList();
+          applyRemoteUsers(users);
+        } catch (_) {
+          // Offline: the next successful backend login retries the refresh.
+        }
+      }
+    }());
+  }
+
+  static AppUser userFromJson(Map<String, dynamic> json) => AppUser(
+    id: json['id'] as String? ?? '',
+    fullName: json['fullName'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+    role: UserRole.values.firstWhere(
+      (role) => role.name == json['role'],
+      orElse: () => UserRole.doctor,
+    ),
+    isActive: json['isActive'] as bool? ?? true,
+    createdAt:
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+  );
+
+  void applyRemoteUsers(List<AppUser> users) {
+    _remoteMode = true;
+    _accounts = users
+        .map((user) => _MockAccount(user: user, password: ''))
+        .toList();
+    notifyListeners();
+  }
+
+  void useLocalUsers() {
+    if (!_remoteMode) return;
+    _remoteMode = false;
+    _accounts = _localAccounts;
+    notifyListeners();
+  }
 
   // ------------------------------------------------------------ queries
 
@@ -100,6 +162,15 @@ class MockAuthService extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _accounts.add(_MockAccount(user: user, password: password));
+    _runBackend(() async {
+      await ApiClient.instance.createUser(
+        id: id,
+        fullName: user.fullName,
+        email: user.email,
+        role: role.name,
+        password: password,
+      );
+    });
     notifyListeners();
     unawaited(_save());
     return user;
@@ -136,6 +207,16 @@ class MockAuthService extends ChangeNotifier {
           ? _accounts[index].password
           : password!,
     );
+    _runBackend(() async {
+      await ApiClient.instance.updateUser(
+        id,
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        role: role.name,
+        isActive: isActive,
+        password: (password ?? '').isEmpty ? null : password,
+      );
+    });
     notifyListeners();
     unawaited(_save());
   }
@@ -154,6 +235,9 @@ class MockAuthService extends ChangeNotifier {
       user: current.copyWith(isActive: active),
       password: _accounts[index].password,
     );
+    _runBackend(() async {
+      await ApiClient.instance.setUserActive(id, active);
+    });
     notifyListeners();
     unawaited(_save());
   }
@@ -168,17 +252,31 @@ class MockAuthService extends ChangeNotifier {
       throw Exception('Cannot delete the last active administrator.');
     }
     _accounts.removeAt(index);
+    _runBackend(() async {
+      await ApiClient.instance.deleteUser(id);
+    });
     notifyListeners();
     unawaited(_save());
   }
 
   /// Self-service password change from My Account: the current
   /// password is verified before the new one replaces it.
-  bool changePassword({
+  Future<bool> changePassword({
     required String userId,
     required String currentPassword,
     required String newPassword,
-  }) {
+  }) async {
+    if (ApiClient.instance.isBackendSession) {
+      try {
+        await ApiClient.instance.changePassword(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        );
+        return true;
+      } on ApiException catch (error) {
+        throw Exception(error.message);
+      }
+    }
     final index = _accounts.indexWhere((a) => a.user.id == userId);
     if (index < 0) return false;
     if (_accounts[index].password != currentPassword) return false;
@@ -192,7 +290,11 @@ class MockAuthService extends ChangeNotifier {
   }
 
   void resetDemoUsers() {
+    _runBackend(() async {
+      await ApiClient.instance.resetDemoUsers();
+    });
     _accounts = _seedAccounts();
+    if (!_remoteMode) _localAccounts = _accounts;
     notifyListeners();
     unawaited(_save());
   }
@@ -230,7 +332,8 @@ class MockAuthService extends ChangeNotifier {
         );
       }
       if (restored.isNotEmpty) {
-        _accounts = restored;
+        _localAccounts = restored;
+        if (!_remoteMode) _accounts = _localAccounts;
         notifyListeners();
       }
     } catch (_) {
@@ -239,9 +342,10 @@ class MockAuthService extends ChangeNotifier {
   }
 
   Future<void> _save() async {
+    if (_remoteMode) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final encoded = _accounts
+      final encoded = _localAccounts
           .map(
             (a) => {
               'user': {

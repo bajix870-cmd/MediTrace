@@ -1,4 +1,4 @@
-﻿.dart_tool/
+.dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
@@ -8,3 +8,7 @@ build/
 .vscode/
 *.iml
 .DS_Store
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/__pycache__/

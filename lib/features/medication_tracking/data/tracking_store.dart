@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/localization/app_language.dart';
 
 // ---------------------------------------------------------------------
@@ -364,6 +367,103 @@ extension WristbandLightX on WristbandLight {
 // it with an API client behind the same surface.
 // ---------------------------------------------------------------------
 
+// JSON adapters used after a successful backend login. Keeping these here
+// lets the existing screens consume the same models in demo and API modes.
+List<Map<String, dynamic>> _jsonList(dynamic value) {
+  if (value is! List) return const [];
+  return value
+      .whereType<Map>()
+      .map((entry) => Map<String, dynamic>.from(entry))
+      .toList();
+}
+
+DateTime _jsonDate(dynamic value, [DateTime? fallback]) =>
+    DateTime.tryParse(value?.toString() ?? '') ?? fallback ?? DateTime.now();
+
+DateTime? _jsonNullableDate(dynamic value) =>
+    value == null ? null : DateTime.tryParse(value.toString());
+
+TrackedPatient _patientFromJson(Map<String, dynamic> json) => TrackedPatient(
+  id: json['id'] as String? ?? '',
+  mrn: json['mrn'] as String? ?? '',
+  fullName: json['fullName'] as String? ?? '',
+  wardId: json['wardId'] as String? ?? '',
+  allergies: (json['allergies'] as List? ?? const [])
+      .map((entry) => entry.toString())
+      .toList(),
+  wristbandId: json['wristbandId'] as String?,
+  isActive: json['isActive'] as bool? ?? true,
+);
+
+TrackedMedication _medicationFromJson(Map<String, dynamic> json) =>
+    TrackedMedication(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      strength: json['strength'] as String? ?? '',
+      form: json['form'] as String? ?? '',
+      allergenGroup: json['allergenGroup'] as String? ?? '',
+      availableQuantity: json['availableQuantity'] as int? ?? 0,
+      reservedQuantity: json['reservedQuantity'] as int? ?? 0,
+    );
+
+SmartWristband _wristbandFromJson(Map<String, dynamic> json) => SmartWristband(
+  id: json['id'] as String? ?? '',
+  serialNumber: json['serialNumber'] as String? ?? '',
+  batteryPercent: json['batteryPercent'] as int? ?? 0,
+  connected: json['connected'] as bool? ?? false,
+  patientId: json['patientId'] as String?,
+  lastSeenAt: _jsonNullableDate(json['lastSeenAt']),
+);
+
+TreatmentStatus _statusFromJson(dynamic value) =>
+    TreatmentStatus.values.firstWhere(
+      (status) => status.name == value,
+      orElse: () => TreatmentStatus.atPharmacy,
+    );
+
+TreatmentStatus? _nullableStatusFromJson(dynamic value) =>
+    value == null ? null : _statusFromJson(value);
+
+TreatmentOrder _orderFromJson(Map<String, dynamic> json) => TreatmentOrder(
+  id: json['id'] as String? ?? '',
+  patientId: json['patientId'] as String? ?? '',
+  medicationId: json['medicationId'] as String? ?? '',
+  doseAmount: json['doseAmount'] as String? ?? '',
+  quantityTotal: json['quantityTotal'] as int? ?? 0,
+  dosesGiven: json['dosesGiven'] as int? ?? 0,
+  dosesSkipped: json['dosesSkipped'] as int? ?? 0,
+  intervalHours: json['intervalHours'] as int? ?? 8,
+  frequencyLabel: json['frequencyLabel'] as String? ?? '',
+  route: json['route'] as String? ?? '',
+  prescribedById: json['prescribedById'] as String? ?? '',
+  priority: json['priority'] as String? ?? 'Routine',
+  status: _statusFromJson(json['status']),
+  createdAt: _jsonDate(json['createdAt']),
+  firstDoseAt: _jsonDate(json['firstDoseAt']),
+  nextDoseAt: _jsonDate(json['nextDoseAt']),
+  pharmacyConfirmedById: json['pharmacyConfirmedById'] as String?,
+  pharmacyConfirmedAt: _jsonNullableDate(json['pharmacyConfirmedAt']),
+  lastDoseAt: _jsonNullableDate(json['lastDoseAt']),
+  greenUntilNextDose: json['greenUntilNextDose'] as bool? ?? false,
+  needsFollowUp: json['needsFollowUp'] as bool? ?? false,
+  notes: json['notes'] as String? ?? '',
+);
+
+AuditStep _stepFromJson(Map<String, dynamic> json) => AuditStep(
+  id: json['id'] as String? ?? '',
+  orderId: json['orderId'] as String? ?? '',
+  actorId: json['actorId'] as String? ?? '',
+  actorRoleName: json['actorRoleName'] as String? ?? '',
+  action: TreatmentAction.values.firstWhere(
+    (action) => action.name == json['action'],
+    orElse: () => TreatmentAction.prescribed,
+  ),
+  fromStatus: _nullableStatusFromJson(json['fromStatus']),
+  toStatus: _nullableStatusFromJson(json['toStatus']),
+  reason: json['reason'] as String?,
+  createdAt: _jsonDate(json['createdAt']),
+);
+
 class TrackingStore extends ChangeNotifier {
   TrackingStore._() {
     resetDemo(notify: false);
@@ -382,6 +482,43 @@ class TrackingStore extends ChangeNotifier {
 
   List<AuditStep> stepsForOrder(String orderId) =>
       _steps.where((s) => s.orderId == orderId).toList();
+
+  /// Replaces the local demo snapshot with the authoritative backend data.
+  void applySnapshot(Map<String, dynamic> snapshot) {
+    patients = _jsonList(snapshot['patients']).map(_patientFromJson).toList();
+    medications = _jsonList(snapshot['medications'])
+        .map(_medicationFromJson)
+        .toList();
+    wristbands = _jsonList(snapshot['wristbands'])
+        .map(_wristbandFromJson)
+        .toList();
+    orders = _jsonList(snapshot['orders']).map(_orderFromJson).toList();
+    _steps
+      ..clear()
+      ..addAll(
+        _jsonList(snapshot['auditSteps'] ?? snapshot['steps'])
+            .map(_stepFromJson),
+      );
+    notifyListeners();
+  }
+
+  void _runBackend(Future<void> Function() action) {
+    if (!ApiClient.instance.isBackendSession) return;
+    unawaited(() async {
+      try {
+        await action();
+      } catch (_) {
+        // A reachable server is authoritative; an offline server is retried
+        // on the next successful login.
+        try {
+          final snapshot = await ApiClient.instance.bootstrap();
+          applySnapshot(snapshot);
+        } catch (_) {
+          // Keep the optimistic demo state while offline.
+        }
+      }
+    }());
+  }
 
   // ------------------------------------------------------------ lookups
 
@@ -518,6 +655,21 @@ class TrackingStore extends ChangeNotifier {
       null,
       now,
     );
+    _runBackend(() async {
+      await ApiClient.instance.createOrder(
+        id: order.id,
+        patientId: order.patientId,
+        medicationId: order.medicationId,
+        doseAmount: order.doseAmount,
+        quantityTotal: order.quantityTotal,
+        intervalHours: order.intervalHours,
+        frequencyLabel: order.frequencyLabel,
+        route: order.route,
+        priority: order.priority,
+        firstDoseAt: order.firstDoseAt,
+        notes: order.notes,
+      );
+    });
     notifyListeners();
     return order;
   }
@@ -559,6 +711,9 @@ class TrackingStore extends ChangeNotifier {
       null,
       DateTime.now(),
     );
+    _runBackend(() async {
+      await ApiClient.instance.confirmPharmacy(orderId);
+    });
     notifyListeners();
     return true;
   }
@@ -583,6 +738,9 @@ class TrackingStore extends ChangeNotifier {
       reason,
       DateTime.now(),
     );
+    _runBackend(() async {
+      await ApiClient.instance.holdOrder(orderId, reason);
+    });
     notifyListeners();
   }
 
@@ -604,6 +762,9 @@ class TrackingStore extends ChangeNotifier {
       null,
       DateTime.now(),
     );
+    _runBackend(() async {
+      await ApiClient.instance.resumeOrder(orderId);
+    });
     notifyListeners();
   }
 
@@ -646,6 +807,9 @@ class TrackingStore extends ChangeNotifier {
       reason,
       DateTime.now(),
     );
+    _runBackend(() async {
+      await ApiClient.instance.cancelOrder(orderId, reason);
+    });
     notifyListeners();
   }
 
@@ -707,6 +871,13 @@ class TrackingStore extends ChangeNotifier {
       reason,
       now,
     );
+    _runBackend(() async {
+      await ApiClient.instance.recordDose(
+        orderId,
+        outcome.name,
+        reason: reason,
+      );
+    });
     notifyListeners();
   }
 
@@ -719,6 +890,9 @@ class TrackingStore extends ChangeNotifier {
       connected: connecting,
       lastSeenAt: connecting ? DateTime.now() : band.lastSeenAt,
     );
+    _runBackend(() async {
+      await ApiClient.instance.setWristbandConnection(wristbandId, connecting);
+    });
     notifyListeners();
   }
 
@@ -743,6 +917,9 @@ class TrackingStore extends ChangeNotifier {
         patients[pi] = patients[pi].copyWith(wristbandId: wristbandId);
       }
     }
+    _runBackend(() async {
+      await ApiClient.instance.linkWristband(wristbandId, patientId);
+    });
     notifyListeners();
   }
 
