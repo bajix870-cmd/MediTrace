@@ -34,6 +34,10 @@ class _AppShellState extends State<AppShell> {
 
   int _selectedIndex = 0;
 
+  /// My Account opens inside the shell (sidebar + top bar stay
+  /// visible) instead of as a pushed page without navigation.
+  bool _showAccount = false;
+
   @override
   void initState() {
     super.initState();
@@ -47,6 +51,7 @@ class _AppShellState extends State<AppShell> {
   void _rebuild() {
     if (!mounted) return;
     setState(() {
+      if (_authController.currentUser == null) _showAccount = false;
       final visible = _visibleNavigationIndices;
       if (visible.isNotEmpty && !visible.contains(_selectedIndex)) {
         _selectedIndex = visible.first;
@@ -188,6 +193,12 @@ class _AppShellState extends State<AppShell> {
     return _authController.currentUser?.role.displayName ?? 'Unknown Role';
   }
 
+  String get _pageTitle =>
+      _showAccount ? 'My Account' : _navigationItems[_selectedIndex].title;
+
+  String get _pageSection =>
+      _showAccount ? 'ACCOUNT' : _navigationItems[_selectedIndex].section;
+
   // --------------------------------------------------
   // NAVIGATION
   // --------------------------------------------------
@@ -197,6 +208,7 @@ class _AppShellState extends State<AppShell> {
 
     setState(() {
       _selectedIndex = index;
+      _showAccount = false;
     });
 
     if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
@@ -205,8 +217,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _openAccount() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const AccountScreen()));
+    setState(() => _showAccount = true);
+
+    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+      _scaffoldKey.currentState?.closeDrawer();
+    }
   }
 
   // --------------------------------------------------
@@ -463,7 +478,7 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildNavigationButton({required int index, required bool compact}) {
     final item = _navigationItems[index];
-    final selected = _selectedIndex == index;
+    final selected = !_showAccount && _selectedIndex == index;
 
     return Tooltip(
       message: compact ? item.title : '',
@@ -815,7 +830,7 @@ class _AppShellState extends State<AppShell> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _navigationItems[_selectedIndex].title,
+                        _pageTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -845,7 +860,7 @@ class _AppShellState extends State<AppShell> {
                           ),
                           Flexible(
                             child: Text(
-                              _navigationItems[_selectedIndex].section,
+                              _pageSection,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -1024,6 +1039,10 @@ class _AppShellState extends State<AppShell> {
   // --------------------------------------------------
 
   Widget _buildContent() {
+    if (_showAccount) {
+      return const AccountScreen(embedded: true);
+    }
+
     if (!_visibleNavigationIndices.contains(_selectedIndex)) {
       return const Center(
         child: Text('You do not have permission to access this section.'),

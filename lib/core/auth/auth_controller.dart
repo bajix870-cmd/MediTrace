@@ -24,6 +24,17 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Demo-only account switching from My Account > Switch Mode:
+  /// instantly preview the app as another active user (by role)
+  /// without signing out and back in. The backend phase replaces
+  /// this with real per-user sessions.
+  void switchUser(AppUser user) {
+    if (!user.isActive) return;
+    _currentUser = user;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   bool get isAuthenticated => _currentUser != null;
 
   bool get isLoading => _isLoading;

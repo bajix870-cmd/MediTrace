@@ -5,6 +5,7 @@ import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/theme_controller.dart';
 import '../../../dashboard/presentation/screens/dashboard_detail_screen.dart';
 import '../../../medication_tracking/data/tracking_store.dart';
 import '../../data/mock_auth_service.dart';
@@ -32,7 +33,12 @@ const _months = [
 /// and notification options change with the signed-in user's role
 /// (administrator / doctor / nurse / pharmacist).
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key});
+  const AccountScreen({super.key, this.embedded = false});
+
+  /// When true the screen renders inside the app shell — the
+  /// sidebar and top bar stay visible — instead of as a pushed
+  /// page with its own app bar.
+  final bool embedded;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -379,6 +385,7 @@ class _AccountScreenState extends State<AccountScreen> {
     return AnimatedBuilder(
       animation: Listenable.merge([
         AuthController.instance,
+        ThemeController.instance,
         PermissionStore.instance,
         MockAuthService.instance,
         TrackingStore.instance,
@@ -415,54 +422,60 @@ class _AccountScreenState extends State<AccountScreen> {
       );
     }
 
+    final body = SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.contentPadding),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final profile = _buildProfileCard(context, user);
+          final details = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildActivitySection(context, user),
+              const SizedBox(height: AppSpacing.xxl),
+              _buildProfessionalCard(context, user),
+              const SizedBox(height: AppSpacing.xxl),
+              _buildAccountInfoCard(context, user),
+              const SizedBox(height: AppSpacing.xxl),
+              _buildPermissionsCard(context, user),
+              const SizedBox(height: AppSpacing.xxl),
+              _buildSwitchModeCard(context, user),
+              const SizedBox(height: AppSpacing.xxl),
+              _buildSecurityCard(context, user),
+            ],
+          );
+
+          if (constraints.maxWidth < 960) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                profile,
+                const SizedBox(height: AppSpacing.xxl),
+                details,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 340, child: profile),
+              const SizedBox(width: AppSpacing.xxl),
+              Expanded(child: details),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (widget.embedded) return body;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('My Account'),
         backgroundColor: theme.colorScheme.surface,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.contentPadding),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final profile = _buildProfileCard(context, user);
-            final details = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildActivitySection(context, user),
-                const SizedBox(height: AppSpacing.xxl),
-                _buildProfessionalCard(context, user),
-                const SizedBox(height: AppSpacing.xxl),
-                _buildAccountInfoCard(context, user),
-                const SizedBox(height: AppSpacing.xxl),
-                _buildPermissionsCard(context, user),
-                const SizedBox(height: AppSpacing.xxl),
-                _buildSecurityCard(context, user),
-              ],
-            );
-
-            if (constraints.maxWidth < 960) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  profile,
-                  const SizedBox(height: AppSpacing.xxl),
-                  details,
-                ],
-              );
-            }
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 340, child: profile),
-                const SizedBox(width: AppSpacing.xxl),
-                Expanded(child: details),
-              ],
-            );
-          },
-        ),
-      ),
+      body: body,
     );
   }
 
@@ -1155,6 +1168,178 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------- switch mode
+
+  void _switchToUser(AppUser target) {
+    if (target.id == AuthController.instance.currentUser?.id) return;
+    AuthController.instance.switchUser(target);
+    _showMessage(
+      'Switched to ${target.fullName} (${target.role.displayName}).',
+    );
+  }
+
+  Widget _buildSwitchModeCard(BuildContext context, AppUser user) {
+    final theme = Theme.of(context);
+    final users =
+        MockAuthService.instance.users.where((u) => u.isActive).toList()
+          ..sort((a, b) {
+            final byRole = a.role.index.compareTo(b.role.index);
+            return byRole != 0 ? byRole : a.fullName.compareTo(b.fullName);
+          });
+
+    return _buildCard(
+      context,
+      title: 'Switch Mode',
+      subtitle:
+          'Change the app theme, or (demo) switch to another '
+          'account to preview its role pages instantly.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.brightness_6_outlined,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Theme mode',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Current: ${ThemeController.instance.themeModeName}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.light_mode_outlined, size: 18),
+                  label: Text('Light'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.dark_mode_outlined, size: 18),
+                  label: Text('Dark'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto_outlined, size: 18),
+                  label: Text('System'),
+                ),
+              ],
+              selected: {ThemeController.instance.themeMode},
+              onSelectionChanged: (selection) {
+                ThemeController.instance.setThemeMode(selection.first);
+              },
+            ),
+          ),
+          const Divider(height: 28),
+          Text(
+            'Switch account (demo)',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Active accounts on this device. Tap a user to continue '
+            'as them — no sign-out needed.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: users.map((candidate) {
+              final isCurrent = candidate.id == user.id;
+              final color = _roleColor(candidate.role);
+
+              return InkWell(
+                onTap: isCurrent ? null : () => _switchToUser(candidate),
+                mouseCursor: isCurrent
+                    ? SystemMouseCursors.basic
+                    : SystemMouseCursors.click,
+                borderRadius: BorderRadius.circular(24),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isCurrent
+                        ? color.withValues(alpha: 0.12)
+                        : theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: isCurrent ? color : theme.dividerColor,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 13,
+                        backgroundColor: color.withValues(alpha: 0.18),
+                        child: Text(
+                          _initials(candidate.fullName),
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        candidate.fullName,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        candidate.role.displayName,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (isCurrent) ...[
+                        const SizedBox(width: 6),
+                        Icon(Icons.check_circle, size: 15, color: color),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
         ],
       ),
     );
