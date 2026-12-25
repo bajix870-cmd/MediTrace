@@ -166,6 +166,60 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // --------------------------------------------------
+  // LANGUAGE TOGGLE
+  // --------------------------------------------------
+
+  Widget _buildLanguageSelector(ThemeData theme) {
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, child) {
+        final currentTheme = Theme.of(context);
+        final isArabic = LanguageController.instance.isArabic;
+
+        return Tooltip(
+          message: isArabic ? 'English' : 'العربية',
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => LanguageController.instance.toggle(),
+              borderRadius: BorderRadius.circular(30),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: currentTheme.colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: currentTheme.dividerColor.withValues(alpha: 0.8),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.language, size: 18, color: AppColors.teal),
+                    const SizedBox(width: 8),
+                    Text(
+                      isArabic ? 'English' : 'العربية',
+                      style: currentTheme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // --------------------------------------------------
   // ROLE SELECTOR
   // --------------------------------------------------
 
@@ -472,23 +526,6 @@ class _LoginScreenState extends State<LoginScreen> {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-
-        const SizedBox(height: 14),
-
-        SegmentedButton<AppLanguage>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: AppLanguage.english,
-              icon: Icon(Icons.language, size: 16),
-              label: Text('English'.tr),
-            ),
-            ButtonSegment(value: AppLanguage.arabic, label: Text('العربية'.tr)),
-          ],
-          selected: {LanguageController.instance.language},
-          onSelectionChanged: (selection) =>
-              LanguageController.instance.setLanguage(selection.first),
-        ),
       ],
     );
   }
@@ -525,9 +562,13 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: _buildAppearanceSelector(theme),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _buildLanguageSelector(theme),
+                const SizedBox(width: 10),
+                _buildAppearanceSelector(theme),
+              ],
             ),
 
             const SizedBox(height: 18),
