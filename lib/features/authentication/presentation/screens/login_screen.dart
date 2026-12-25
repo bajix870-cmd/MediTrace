@@ -470,6 +470,17 @@ class _LoginScreenState extends State<LoginScreen> {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+
+        const SizedBox(height: 7),
+
+        Text(
+          'نظام تتبع الأدوية الذكي',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.primary,
+          ),
+        ),
       ],
     );
   }

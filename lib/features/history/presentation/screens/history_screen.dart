@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../authentication/data/mock_auth_service.dart';
+import '../../../medication_tracking/data/tracking_store.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -27,89 +29,103 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Color get _brandColor => _isDark ? AppColors.teal : AppColors.navy;
 
-  final List<_HistoryRecord> _records = [
-    _HistoryRecord(
-      id: 'VER-1028',
-      patientName: 'John Anderson',
-      patientId: 'PT-2024-001',
-      medication: 'Paracetamol 500mg',
-      result: 'Verified',
-      date: 'Dec 18, 2026',
-      time: '02:35 PM',
-      operator: 'Dr. Maya Chen',
-      details: 'Patient, medication and medication order matched successfully.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1027',
-      patientName: 'Sarah Williams',
-      patientId: 'PT-2024-002',
-      medication: 'Amoxicillin 250mg',
-      result: 'Mismatch',
-      date: 'Dec 18, 2026',
-      time: '02:18 PM',
-      operator: 'Dr. Maya Chen',
-      details: 'The scanned medication does not match the medication assigned to this patient.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1026',
-      patientName: 'Michael Brown',
-      patientId: 'PT-2024-003',
-      medication: 'Ibuprofen 400mg',
-      result: 'Verified',
-      date: 'Dec 18, 2026',
-      time: '01:52 PM',
-      operator: 'Nurse Emily',
-      details: 'All verification requirements were successfully matched.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1025',
-      patientName: 'Emily Davis',
-      patientId: 'PT-2024-004',
-      medication: 'Metformin 500mg',
-      result: 'Expired Order',
-      date: 'Dec 18, 2026',
-      time: '01:30 PM',
-      operator: 'Dr. Maya Chen',
-      details: 'The medication order has passed its expiration date.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1024',
-      patientName: 'David Wilson',
-      patientId: 'PT-2024-005',
-      medication: 'Omeprazole 20mg',
-      result: 'Invalid Order',
-      date: 'Dec 18, 2026',
-      time: '12:45 PM',
-      operator: 'Nurse Emily',
-      details: 'The medication order could not be validated.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1023',
-      patientName: 'Olivia Martin',
-      patientId: 'PT-2024-006',
-      medication: 'Aspirin 100mg',
-      result: 'Device Error',
-      date: 'Dec 18, 2026',
-      time: '11:20 AM',
-      operator: 'Dr. Maya Chen',
-      details:
-          'The verification device reported an error during the operation.',
-    ),
-    _HistoryRecord(
-      id: 'VER-1022',
-      patientName: 'James Taylor',
-      patientId: 'PT-2024-007',
-      medication: 'Vitamin D 1000 IU',
-      result: 'Verified',
-      date: 'Dec 17, 2026',
-      time: '04:15 PM',
-      operator: 'Nurse Emily',
-      details: 'Patient, medication and order matched successfully.',
-    ),
-  ];
+  /// History is now derived from the live medication-tracking audit
+  /// trail, so every prescription, pharmacy confirmation and dose
+  /// action taken in Medication Tracking appears here immediately.
+  List<_HistoryRecord> get _records => _recordsFromTracking();
+
+  List<_HistoryRecord> _recordsFromTracking() {
+    final store = TrackingStore.instance;
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    String fmtDate(DateTime d) => '${months[d.month - 1]} ${d.day}, ${d.year}';
+    String fmtTime(DateTime d) {
+      final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+      final minute = d.minute.toString().padLeft(2, '0');
+      final suffix = d.hour < 12 ? 'AM' : 'PM';
+      return '$hour:$minute $suffix';
+    }
+
+    String resultFor(TreatmentAction action) => switch (action) {
+      TreatmentAction.prescribed => 'Prescribed',
+      TreatmentAction.pharmacyConfirmed => 'Pharmacy Confirmed',
+      TreatmentAction.doseAdministered => 'Dose Given',
+      TreatmentAction.doseRefused || TreatmentAction.doseMissed => 'Follow-up',
+      TreatmentAction.clarificationRequested => 'Clarification',
+      TreatmentAction.resumed => 'Resumed',
+      TreatmentAction.cancelled => 'Cancelled',
+    };
+
+    final records = <_HistoryRecord>[];
+    for (final step in store.steps) {
+      final order = store.orderById(step.orderId);
+      final patient = store.patientById(order?.patientId);
+      final medication = store.medicationById(order?.medicationId);
+      final medLabel = order == null
+          ? step.orderId
+          : '${medication?.name ?? order.medicationId} ${order.doseAmount}';
+
+      final details = switch (step.action) {
+        TreatmentAction.prescribed =>
+          'Doctor prescribed $medLabel — ${order?.frequencyLabel ?? ''} · ${order?.route ?? ''}.',
+        TreatmentAction.pharmacyConfirmed =>
+          'Pharmacy confirmed availability and reserved ${order?.quantityTotal ?? 0} doses.',
+        TreatmentAction.doseAdministered => 'Nurse confirmed the dose was administered. The wristband stays green until the next scheduled dose.',
+        TreatmentAction.doseRefused =>
+          'The patient refused this dose.${step.reason != null ? ' Reason: ${step.reason}' : ''} Doctor follow-up is required.',
+        TreatmentAction.doseMissed =>
+          'This dose was missed.${step.reason != null ? ' Reason: ${step.reason}' : ''} Doctor follow-up is required.',
+        TreatmentAction.clarificationRequested =>
+          'Doctor requested clarification. The treatment is on hold.${step.reason != null ? ' Note: ${step.reason}' : ''}',
+        TreatmentAction.resumed => 'Doctor resumed the treatment.',
+        TreatmentAction.cancelled => 'Doctor cancelled the treatment.',
+      };
+
+      records.add(
+        _HistoryRecord(
+          id: step.orderId,
+          patientName: patient?.fullName ?? order?.patientId ?? step.orderId,
+          patientId: patient?.mrn ?? order?.patientId ?? '',
+          medication: medLabel,
+          result: resultFor(step.action),
+          date: fmtDate(step.createdAt),
+          time: fmtTime(step.createdAt),
+          operator:
+              MockAuthService.instance.userById(step.actorId)?.fullName ??
+              '${step.actorRoleName} (${step.actorId})',
+          details: details,
+        ),
+      );
+    }
+    return records;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    TrackingStore.instance.addListener(_onTrackingChanged);
+  }
+
+  void _onTrackingChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
+    TrackingStore.instance.removeListener(_onTrackingChanged);
     _searchController.dispose();
     super.dispose();
   }
@@ -134,8 +150,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           record.date.toLowerCase().contains(query);
 
       final matchesFilter = switch (_selectedFilter) {
-        'Successful' => record.result == 'Verified',
-        'Failed' => record.result != 'Verified',
         'All' => true,
         _ => record.result == _selectedFilter,
       };
@@ -144,13 +158,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }).toList();
   }
 
-  int get _verifiedCount =>
-      _records.where((r) => r.result == 'Verified').length;
+  int get _doseGivenCount =>
+      _records.where((r) => r.result == 'Dose Given').length;
 
-  int get _failedCount => _records.length - _verifiedCount;
+  int get _followUpCount =>
+      _records.where((r) => r.result == 'Follow-up').length;
 
   double get _successRate =>
-      _records.isEmpty ? 0 : (_verifiedCount / _records.length) * 100;
+      _records.isEmpty ? 0 : (_doseGivenCount / _records.length) * 100;
 
   bool get _hasActiveFilters =>
       _selectedFilter != 'All' || _searchController.text.trim().isNotEmpty;
@@ -204,7 +219,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Verification History',
+              'Medication History',
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -213,7 +228,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Review and track previous verification activities.',
+              'Every prescription, confirmation and dose from medication tracking.',
               style: TextStyle(fontSize: 13, color: _textSecondary),
             ),
           ],
@@ -306,7 +321,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: _buildStatCard(
                 title: 'Total Records',
                 value: '${_records.length}',
-                subtitle: 'All verification attempts',
+                subtitle: 'All medication tracking events',
                 icon: Icons.history_rounded,
                 color: _brandColor,
               ),
@@ -314,9 +329,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                title: 'Successful',
-                value: '$_verifiedCount',
-                subtitle: 'Successfully verified',
+                title: 'Doses Given',
+                value: '$_doseGivenCount',
+                subtitle: 'Administered by nurses',
                 icon: Icons.verified_outlined,
                 color: AppColors.success,
               ),
@@ -324,9 +339,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
             SizedBox(
               width: cardWidth,
               child: _buildStatCard(
-                title: 'Failed',
-                value: '$_failedCount',
-                subtitle: 'Requires review',
+                title: 'Follow-up Needed',
+                value: '$_followUpCount',
+                subtitle: 'Refused or missed doses',
                 icon: Icons.warning_amber_rounded,
                 color: AppColors.error,
               ),
@@ -336,7 +351,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: _buildStatCard(
                 title: 'Success Rate',
                 value: '${_successRate.toStringAsFixed(1)}%',
-                subtitle: 'Successful verifications',
+                subtitle: 'Doses given of all events',
                 icon: Icons.analytics_outlined,
                 color: AppColors.teal,
               ),
@@ -486,12 +501,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _buildFilters() {
     final filters = [
       'All',
-      'Successful',
-      'Failed',
-      'Mismatch',
-      'Invalid Order',
-      'Expired Order',
-      'Device Error',
+      'Prescribed',
+      'Pharmacy Confirmed',
+      'Dose Given',
+      'Follow-up',
+      'Clarification',
+      'Resumed',
+      'Cancelled',
     ];
 
     return SingleChildScrollView(
@@ -636,7 +652,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       Text(
                         record.id,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: _brandColor,
                         ),
@@ -651,7 +667,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           Text(
                             record.patientName,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: _textPrimary,
                             ),
@@ -670,7 +686,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     DataCell(
                       Text(
                         record.medication,
-                        style: TextStyle(fontSize: 12, color: _textPrimary),
+                        style: TextStyle(fontSize: 13, color: _textPrimary),
                       ),
                     ),
                     DataCell(
@@ -910,7 +926,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'No verification records match your search or filter.',
+              'No medication tracking records match your search or filter.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: _textSecondary),
             ),
@@ -1081,11 +1097,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ],
                     ),
                   ),
-                  if (record.result == 'Verified') ...[
+                  if (record.result == 'Dose Given') ...[
                     const SizedBox(height: 12),
                     Text(
-                      'Note: Verification confirms a successful match. '
-                      'It does not confirm medication administration.',
+                      'Note: The wristband light stays green after an '
+                      'administered dose until the next scheduled dose.',
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.5,
@@ -1158,15 +1174,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Color _resultColor(String result) {
     switch (result) {
-      case 'Verified':
+      case 'Dose Given':
+      case 'Resumed':
         return AppColors.success;
 
-      case 'Mismatch':
-      case 'Invalid Order':
-      case 'Device Error':
+      case 'Pharmacy Confirmed':
+        return AppColors.teal;
+
+      case 'Prescribed':
+        return _brandColor;
+
+      case 'Follow-up':
         return AppColors.error;
 
-      case 'Expired Order':
+      case 'Clarification':
         return AppColors.warning;
 
       default:
@@ -1176,20 +1197,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   IconData _resultIcon(String result) {
     switch (result) {
-      case 'Verified':
+      case 'Dose Given':
         return Icons.verified_outlined;
 
-      case 'Mismatch':
-        return Icons.compare_arrows;
+      case 'Pharmacy Confirmed':
+        return Icons.local_pharmacy_outlined;
 
-      case 'Invalid Order':
-        return Icons.assignment_late_outlined;
+      case 'Prescribed':
+        return Icons.assignment_outlined;
 
-      case 'Expired Order':
-        return Icons.event_busy_outlined;
+      case 'Follow-up':
+        return Icons.warning_amber_outlined;
 
-      case 'Device Error':
-        return Icons.memory_outlined;
+      case 'Clarification':
+        return Icons.question_answer_outlined;
+
+      case 'Resumed':
+        return Icons.replay_outlined;
+
+      case 'Cancelled':
+        return Icons.cancel_outlined;
 
       default:
         return Icons.info_outline;

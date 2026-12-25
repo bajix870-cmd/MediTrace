@@ -443,6 +443,33 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
             '${order.dosesGiven} given · ${order.dosesSkipped} skipped · '
                 'next dose ${order.dosesRemaining <= 0 ? '—' : '${order.nextDoseNumber} of ${order.quantityTotal}'}',
           ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: order.quantityTotal == 0
+                        ? 0
+                        : (order.dosesGiven + order.dosesSkipped) /
+                              order.quantityTotal,
+                    minHeight: 8,
+                    color: AppColors.teal,
+                    backgroundColor: _isDark
+                        ? AppColors.darkSubtle
+                        : AppColors.subtle,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${order.dosesGiven}/${order.quantityTotal} given',
+                style: TextStyle(fontSize: 12, color: _textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           _detailRow('Priority', order.priority),
           _detailRow(
             'Next dose',

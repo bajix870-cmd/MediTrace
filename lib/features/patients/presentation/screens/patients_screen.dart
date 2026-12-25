@@ -480,7 +480,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                                 color: _isDark(context)
                                     ? AppColors.darkTextPrimary
                                     : AppColors.navy,
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -490,7 +490,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                             patient.name,
                             style: TextStyle(
                               color: _textPrimary(context),
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -502,7 +502,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                         patient.id,
                         style: TextStyle(
                           color: _textSecondary(context),
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -511,7 +511,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                         '${patient.age} yrs / ${patient.gender}',
                         style: TextStyle(
                           color: _textPrimary(context),
-                          fontSize: 12,
+                          fontSize: 13,
                         ),
                       ),
                     ),

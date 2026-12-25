@@ -618,7 +618,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                         color: _secondaryText(context),
                       ),
                       dataTextStyle: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: _primaryText(context),
                       ),
                       columns: const [
@@ -658,7 +658,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                         color: _primaryText(context),
                                       ),

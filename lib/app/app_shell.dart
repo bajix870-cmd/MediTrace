@@ -9,11 +9,13 @@ import '../core/theme/app_colors.dart';
 
 import '../features/authentication/presentation/screens/account_screen.dart';
 import '../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../features/dashboard/presentation/screens/dashboard_detail_screen.dart';
 import '../features/patients/presentation/screens/patients_screen.dart';
 import '../features/medications/presentation/screens/medications_screen.dart';
 import '../features/medication_orders/presentation/screens/medication_orders_screen.dart';
 import '../features/authentication/data/mock_auth_service.dart';
 import '../features/authentication/presentation/screens/users_permissions_screen.dart';
+import '../features/medication_tracking/data/tracking_store.dart';
 import '../features/medication_tracking/presentation/screens/medication_tracking_screen.dart';
 import '../features/history/presentation/screens/history_screen.dart';
 import '../features/wristbands/presentation/screens/wristbands_screen.dart';
@@ -30,6 +32,8 @@ class _AppShellState extends State<AppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final AuthController _authController = AuthController.instance;
+
+  final TextEditingController _searchController = TextEditingController();
 
   int _selectedIndex = 0;
 
@@ -63,6 +67,7 @@ class _AppShellState extends State<AppShell> {
     PermissionStore.instance.removeListener(_rebuild);
     MockAuthService.instance.removeListener(_rebuild);
     _authController.removeListener(_rebuild);
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -330,10 +335,86 @@ class _AppShellState extends State<AppShell> {
                     children: [_buildVisibleNavigationItems(compact)],
                   ),
                 ),
+                _buildSidebarFooter(compact),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // --------------------------------------------------
+  // SIDEBAR FOOTER
+  // --------------------------------------------------
+
+  Widget _buildSidebarFooter(bool compact) {
+    if (compact) {
+      return const Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: Tooltip(
+          message: 'Demo Environment',
+          child: Icon(
+            Icons.monitor_heart_outlined,
+            color: Color(0xFF7FB8AD),
+            size: 20,
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFF34565A)),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.success,
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox(width: 8, height: 8),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Demo Environment',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Simulated hospital data — frontend demo build.',
+              style: TextStyle(
+                color: Color(0xFFA9C1BE),
+                fontSize: 10,
+                height: 1.4,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'MediTrace v1.0',
+              style: TextStyle(
+                color: Color(0xFF7FB8AD),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -739,10 +820,16 @@ class _AppShellState extends State<AppShell> {
                 _buildAppearanceButton(),
 
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const DashboardDetailScreen(
+                        kind: DashboardDetailKind.priorityQueue,
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.notifications_none_rounded),
                   color: secondaryText,
-                  tooltip: 'Notifications',
+                  tooltip: 'Priority Queue',
                 ),
 
                 const SizedBox(width: 3),
@@ -814,6 +901,107 @@ class _AppShellState extends State<AppShell> {
   // SEARCH FIELD
   // --------------------------------------------------
 
+  void _goToSearchPage(int index) {
+    if (_visibleNavigationIndices.contains(index)) {
+      _selectPage(index);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This section is not available for your role.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _showGlobalSearch(String rawQuery) {
+    final query = rawQuery.trim().toLowerCase();
+    _searchController.clear();
+    if (query.isEmpty) return;
+
+    final store = TrackingStore.instance;
+    final results =
+        <({IconData icon, String title, String subtitle, int pageIndex})>[];
+
+    for (final patient in store.patients) {
+      if (patient.fullName.toLowerCase().contains(query) ||
+          patient.mrn.toLowerCase().contains(query) ||
+          patient.id.toLowerCase().contains(query)) {
+        results.add((
+          icon: Icons.person_outline,
+          title: patient.fullName,
+          subtitle: 'Patient · ${patient.mrn} · ${patient.wardId}',
+          pageIndex: 1,
+        ));
+      }
+    }
+    for (final medication in store.medications) {
+      if (medication.name.toLowerCase().contains(query) ||
+          medication.strength.toLowerCase().contains(query)) {
+        results.add((
+          icon: Icons.medication_outlined,
+          title: '${medication.name} ${medication.strength}',
+          subtitle:
+              'Medication · ${medication.form} · available ${medication.availableQuantity}',
+          pageIndex: 2,
+        ));
+      }
+    }
+    for (final order in store.orders) {
+      final patientName =
+          store.patientById(order.patientId)?.fullName ?? order.patientId;
+      final medName =
+          store.medicationById(order.medicationId)?.name ?? order.medicationId;
+      if (order.id.toLowerCase().contains(query) ||
+          patientName.toLowerCase().contains(query) ||
+          medName.toLowerCase().contains(query)) {
+        results.add((
+          icon: Icons.fact_check_outlined,
+          title: order.id,
+          subtitle:
+              '$patientName · $medName ${order.doseAmount} · ${order.status.label}',
+          pageIndex: 4,
+        ));
+      }
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Results for "$rawQuery"'),
+        content: SizedBox(
+          width: 440,
+          child: results.isEmpty
+              ? const Text('No matches in the demo tracking data.')
+              : SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final result in results.take(8))
+                        ListTile(
+                          leading: Icon(result.icon),
+                          title: Text(result.title),
+                          subtitle: Text(result.subtitle),
+                          trailing: const Icon(Icons.arrow_forward, size: 18),
+                          onTap: () {
+                            Navigator.pop(dialogContext);
+                            _goToSearchPage(result.pageIndex);
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSearchField() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -827,6 +1015,9 @@ class _AppShellState extends State<AppShell> {
     final fieldBorder = theme.dividerColor;
 
     return TextField(
+      controller: _searchController,
+      onSubmitted: _showGlobalSearch,
+      textInputAction: TextInputAction.search,
       style: TextStyle(fontSize: 12, color: primaryText),
       decoration: InputDecoration(
         hintText: 'Search patients, medications...',

@@ -596,7 +596,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                         color: _secondaryText(context),
                       ),
                       dataTextStyle: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: _primaryText(context),
                       ),
                       columns: const [
@@ -627,7 +627,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: _primaryText(context),
-                                        fontSize: 12,
+                                        fontSize: 13,
                                       ),
                                     ),
                                     const SizedBox(height: 3),

@@ -878,6 +878,21 @@ class TrackingStore extends ChangeNotifier {
           createdAt: order.pharmacyConfirmedAt!,
         );
       }
+      if (order.dosesGiven > 0 && order.lastDoseAt != null) {
+        for (var i = 0; i < order.dosesGiven; i++) {
+          _appendRaw(
+            orderId: order.id,
+            actorId: 'NUR-001',
+            actorRoleName: 'Nurse',
+            action: TreatmentAction.doseAdministered,
+            fromStatus: TreatmentStatus.withNurse,
+            toStatus: TreatmentStatus.withNurse,
+            createdAt: order.lastDoseAt!.subtract(
+              Duration(hours: order.intervalHours * (order.dosesGiven - 1 - i)),
+            ),
+          );
+        }
+      }
     }
     if (notify) notifyListeners();
   }

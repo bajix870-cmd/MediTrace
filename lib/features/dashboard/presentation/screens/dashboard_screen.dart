@@ -164,38 +164,50 @@ class DashboardScreen extends StatelessWidget {
   // =========================================================
 
   Widget _buildStatistics(BuildContext context, double width) {
+    // Displayed counts stay in sync with the demo data shown on the
+    // operational pages (6 patients / 6 medications in their seed
+    // lists) and with the live medication-tracking store.
+    final tracking = TrackingStore.instance;
+    final administered = tracking.orders.fold<int>(
+      0,
+      (sum, order) => sum + order.dosesGiven,
+    );
+    final followUps = tracking.orders
+        .where((order) => order.needsFollowUp)
+        .length;
+
     final stats = [
       const _StatData(
         title: 'Total Patients',
-        value: '248',
-        subtitle: 'Registered patients',
+        value: '6',
+        subtitle: 'Patients in the patients page',
         icon: Icons.people_outline,
-        trend: '+12%',
+        trend: 'Demo ward',
         detail: DashboardDetailKind.patients,
       ),
       const _StatData(
         title: 'Medications',
-        value: '64',
-        subtitle: 'Available medications',
+        value: '6',
+        subtitle: 'Medications in inventory',
         icon: Icons.medication_outlined,
-        trend: '+4%',
+        trend: 'Demo stock',
         detail: DashboardDetailKind.medications,
       ),
-      const _StatData(
-        title: 'Successful Checks',
-        value: '1,284',
-        subtitle: 'Verified successfully',
+      _StatData(
+        title: 'Doses Administered',
+        value: '$administered',
+        subtitle: 'Confirmed by nurses',
         icon: Icons.verified_outlined,
-        trend: '+8.2%',
+        trend: 'Live tracking',
         detail: DashboardDetailKind.successfulChecks,
       ),
-      const _StatData(
-        title: 'Failed Checks',
-        value: '12',
-        subtitle: 'Requires attention',
+      _StatData(
+        title: 'Needs Follow-up',
+        value: '$followUps',
+        subtitle: 'Refused or missed doses',
         icon: Icons.gpp_bad_outlined,
-        alert: true,
-        trend: 'Review',
+        alert: followUps > 0,
+        trend: followUps == 0 ? 'None' : 'Review',
         detail: DashboardDetailKind.failedChecks,
       ),
     ];
@@ -265,15 +277,25 @@ class DashboardScreen extends StatelessWidget {
   // ---------------------------------------------------------
 
   Widget _buildVerificationBars(BuildContext context) {
-    const successful = [85, 110, 96, 135, 120, 155, 170];
-    const failed = [8, 12, 7, 15, 9, 6, 10];
+    // Live weekly buckets from the medication-tracking audit trail.
+    final successful = List<int>.filled(7, 0);
+    final failed = List<int>.filled(7, 0);
+    for (final step in TrackingStore.instance.steps) {
+      final day = step.createdAt.weekday - 1;
+      if (step.action == TreatmentAction.doseAdministered) {
+        successful[day]++;
+      } else if (step.action == TreatmentAction.doseRefused ||
+          step.action == TreatmentAction.doseMissed) {
+        failed[day]++;
+      }
+    }
 
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     return _DashboardCard(
-      title: 'Verification Activity',
+      title: 'Medication Activity',
       onTap: () => _openDetail(context, DashboardDetailKind.activityChart),
-      subtitle: 'Successful and failed checks this week',
+      subtitle: 'Doses given and follow-ups this week',
       trailing: _PeriodLabel(
         label: 'This Week',
         icon: Icons.calendar_today_outlined,
@@ -283,9 +305,9 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Row(
             children: [
-              _LegendItem(color: AppColors.teal, label: 'Successful'),
+              _LegendItem(color: AppColors.teal, label: 'Dose Given'),
               const SizedBox(width: 18),
-              _LegendItem(color: AppColors.warning, label: 'Failed'),
+              _LegendItem(color: AppColors.warning, label: 'Follow-up'),
             ],
           ),
           const SizedBox(height: 20),
@@ -314,10 +336,21 @@ class DashboardScreen extends StatelessWidget {
   // ---------------------------------------------------------
 
   Widget _buildResultDistribution(BuildContext context) {
+    final store = TrackingStore.instance;
+    final given = store.orders.fold<int>(0, (sum, o) => sum + o.dosesGiven);
+    final skipped = store.orders.fold<int>(0, (sum, o) => sum + o.dosesSkipped);
+    final awaiting = store.orders
+        .where((o) => o.status == TreatmentStatus.withNurse)
+        .fold<int>(0, (sum, o) => sum + o.dosesRemaining);
+    final totalAll = given + skipped + awaiting;
+    final givenPct = totalAll == 0 ? 0.0 : given / totalAll * 100;
+    final followPct = totalAll == 0 ? 0.0 : skipped / totalAll * 100;
+    final awaitingPct = totalAll == 0 ? 0.0 : awaiting / totalAll * 100;
+
     return _DashboardCard(
-      title: 'Verification Results',
+      title: 'Medication Results',
       onTap: () => _openDetail(context, DashboardDetailKind.resultsChart),
-      subtitle: 'Distribution of verification outcomes',
+      subtitle: 'Distribution of dose outcomes',
       trailing: _PeriodLabel(label: 'Overview', icon: Icons.insights_outlined),
       child: Column(
         children: [
@@ -330,11 +363,11 @@ class DashboardScreen extends StatelessWidget {
                 height: 155,
                 child: CustomPaint(
                   painter: _DonutChartPainter(
-                    values: const [93.9, 4.1, 2.0],
+                    values: [givenPct, followPct, awaitingPct],
                     colors: const [
                       AppColors.teal,
                       AppColors.warning,
-                      AppColors.error,
+                      AppColors.navy,
                     ],
                   ),
                   child: Center(
@@ -342,7 +375,7 @@ class DashboardScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '93.9%',
+                          '${givenPct.round()}%',
                           style: TextStyle(
                             color: _primaryText(context),
                             fontSize: 24,
@@ -351,7 +384,7 @@ class DashboardScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Success rate',
+                          'Dose success',
                           style: TextStyle(
                             color: _secondaryText(context),
                             fontSize: 10,
@@ -367,24 +400,24 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 20),
           _DistributionRow(
             color: AppColors.teal,
-            label: 'Successful',
-            value: '93.9%',
+            label: 'Dose given',
+            value: '${givenPct.round()}%',
             primary: _primaryText(context),
             secondary: _secondaryText(context),
           ),
           const SizedBox(height: 12),
           _DistributionRow(
             color: AppColors.warning,
-            label: 'Pending review',
-            value: '4.1%',
+            label: 'Follow-up needed',
+            value: '${followPct.round()}%',
             primary: _primaryText(context),
             secondary: _secondaryText(context),
           ),
           const SizedBox(height: 12),
           _DistributionRow(
-            color: AppColors.error,
-            label: 'Mismatch',
-            value: '2.0%',
+            color: AppColors.navy,
+            label: 'Awaiting dose',
+            value: '${awaitingPct.round()}%',
             primary: _primaryText(context),
             secondary: _secondaryText(context),
           ),
@@ -423,7 +456,24 @@ class DashboardScreen extends StatelessWidget {
   // ---------------------------------------------------------
 
   Widget _buildMonitoringTrend(BuildContext context) {
-    const values = [45, 65, 52, 88, 72, 110, 96, 130, 115, 145, 125, 160];
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
+    final values = List<int>.filled(12, 0);
+    var todayEvents = 0;
+    for (final step in store.steps) {
+      final at = step.createdAt;
+      if (at.year == now.year && at.month == now.month && at.day == now.day) {
+        todayEvents++;
+        if (at.hour >= 8 && at.hour < 20) values[at.hour - 8]++;
+      }
+    }
+    final openTreatments = store.orders
+        .where(
+          (o) =>
+              o.status != TreatmentStatus.completed &&
+              o.status != TreatmentStatus.cancelled,
+        )
+        .length;
 
     const labels = [
       '08',
@@ -443,7 +493,7 @@ class DashboardScreen extends StatelessWidget {
     return _DashboardCard(
       title: 'System Activity',
       onTap: () => _openDetail(context, DashboardDetailKind.systemActivity),
-      subtitle: 'Verification volume throughout the day',
+      subtitle: 'Tracking events throughout the day',
       trailing: _PeriodLabel(label: 'Today', icon: Icons.schedule_outlined),
       child: Column(
         children: [
@@ -469,8 +519,8 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _MiniMetric(
-                  label: 'Total Checks',
-                  value: '1,284',
+                  label: 'Tracking Events',
+                  value: '$todayEvents',
                   icon: Icons.fact_check_outlined,
                   color: AppColors.teal,
                   primary: _primaryText(context),
@@ -480,9 +530,9 @@ class DashboardScreen extends StatelessWidget {
               Container(width: 1, height: 35, color: _border(context)),
               Expanded(
                 child: _MiniMetric(
-                  label: 'Avg. Response',
-                  value: '1.8 sec',
-                  icon: Icons.speed_outlined,
+                  label: 'Open Treatments',
+                  value: '$openTreatments',
+                  icon: Icons.monitor_heart_outlined,
                   color: AppColors.success,
                   primary: _primaryText(context),
                   secondary: _secondaryText(context),
@@ -500,29 +550,45 @@ class DashboardScreen extends StatelessWidget {
   // ---------------------------------------------------------
 
   Widget _buildPriorityQueue(BuildContext context) {
-    final items = [
-      const _PriorityItem(
-        patient: 'Noor Karim',
-        detail: 'Insulin 100 IU',
-        reason: 'Medication mismatch',
-        severity: 'High',
-        high: true,
-      ),
-      const _PriorityItem(
-        patient: 'Ahmed Hassan',
-        detail: 'Amoxicillin 250 mg',
-        reason: 'Verification pending',
-        severity: 'Review',
-        high: false,
-      ),
-      const _PriorityItem(
-        patient: 'Sarah Ali',
-        detail: 'Metformin 500 mg',
-        reason: 'Awaiting confirmation',
-        severity: 'Review',
-        high: false,
-      ),
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
+
+    String patientName(String id) => store.patientById(id)?.fullName ?? id;
+    String medLabel(TreatmentOrder order) =>
+        '${store.medicationById(order.medicationId)?.name ?? order.medicationId} '
+        '${order.doseAmount}';
+
+    final items = <_PriorityItem>[
+      for (final order in store.orders.where((o) => o.needsFollowUp))
+        _PriorityItem(
+          patient: patientName(order.patientId),
+          detail: medLabel(order),
+          reason: 'Follow-up needed',
+          severity: 'High',
+          high: true,
+        ),
+      for (final order in store.orders.where(
+        (o) => TrackingStore.isDoseOverdue(o, now),
+      ))
+        _PriorityItem(
+          patient: patientName(order.patientId),
+          detail: medLabel(order),
+          reason: 'Dose overdue',
+          severity: 'High',
+          high: true,
+        ),
+      for (final order in store.pharmacyQueue.where(
+        (o) => TrackingStore.isPharmacyOverdue(o, now),
+      ))
+        _PriorityItem(
+          patient: patientName(order.patientId),
+          detail: medLabel(order),
+          reason: 'Waiting at pharmacy',
+          severity: 'Review',
+          high: false,
+        ),
     ];
+    final visibleItems = items.take(3).toList();
 
     return _DashboardCard(
       title: 'Priority Queue',
@@ -536,9 +602,9 @@ class DashboardScreen extends StatelessWidget {
               : const Color(0xFFFCEBED),
           borderRadius: BorderRadius.circular(7),
         ),
-        child: const Text(
-          '3 Cases',
-          style: TextStyle(
+        child: Text(
+          '${items.length} Cases',
+          style: const TextStyle(
             color: AppColors.error,
             fontSize: 10,
             fontWeight: FontWeight.w600,
@@ -548,7 +614,7 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 8),
-          ...items.map(
+          ...visibleItems.map(
             (item) => _PriorityTile(
               item: item,
               primary: _primaryText(context),
@@ -556,6 +622,11 @@ class DashboardScreen extends StatelessWidget {
               border: _border(context),
             ),
           ),
+          if (visibleItems.isEmpty)
+            Text(
+              'No cases need attention right now.',
+              style: TextStyle(color: _secondaryText(context), fontSize: 12),
+            ),
         ],
       ),
     );
@@ -576,6 +647,12 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _buildNurseDueSection(BuildContext context) {
+    final store = TrackingStore.instance;
+    final queue = store.nurseQueue.take(3).toList();
+
+    String clock(DateTime d) =>
+        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
     return _DashboardCard(
       title: 'Due Now',
       onTap: () => _openDetail(context, DashboardDetailKind.nurseDue),
@@ -589,38 +666,35 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 12),
-          _roleTaskRow(
-            context,
-            icon: Icons.person_outline,
-            title: 'Sarah Ali',
-            subtitle: 'Paracetamol 500 mg — Oral',
-            trailingText: '09:00',
-            trailingColor: AppColors.teal,
-          ),
-          Divider(height: 18, color: _border(context)),
-          _roleTaskRow(
-            context,
-            icon: Icons.person_outline,
-            title: 'Ahmed Hassan',
-            subtitle: 'Amoxicillin 250 mg — Oral',
-            trailingText: '09:00',
-            trailingColor: AppColors.teal,
-          ),
-          Divider(height: 18, color: _border(context)),
-          _roleTaskRow(
-            context,
-            icon: Icons.person_outline,
-            title: 'Omar Saleh',
-            subtitle: 'Aspirin 100 mg — Oral',
-            trailingText: '10:00',
-            trailingColor: AppColors.warning,
-          ),
+          for (var i = 0; i < queue.length; i++) ...[
+            if (i > 0) Divider(height: 18, color: _border(context)),
+            _roleTaskRow(
+              context,
+              icon: Icons.person_outline,
+              title:
+                  store.patientById(queue[i].patientId)?.fullName ??
+                  queue[i].patientId,
+              subtitle:
+                  '${store.medicationById(queue[i].medicationId)?.name ?? queue[i].medicationId} '
+                  '${queue[i].doseAmount} — ${queue[i].route}',
+              trailingText: clock(queue[i].nextDoseAt),
+              trailingColor: AppColors.teal,
+            ),
+          ],
+          if (queue.isEmpty)
+            Text(
+              'No treatments are waiting for the nurse right now.',
+              style: TextStyle(color: _secondaryText(context), fontSize: 12),
+            ),
         ],
       ),
     );
   }
 
   Widget _buildPharmacistPendingSection(BuildContext context) {
+    final store = TrackingStore.instance;
+    final queue = store.pharmacyQueue.take(3).toList();
+
     return _DashboardCard(
       title: 'Pending Orders',
       onTap: () => _openDetail(context, DashboardDetailKind.pharmacistPending),
@@ -628,38 +702,41 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 12),
-          _roleTaskRow(
-            context,
-            icon: Icons.assignment_outlined,
-            title: 'MO-2026-002 — Sarah Williams',
-            subtitle: 'Amoxicillin 500 mg, every 12 hours',
-            trailingText: 'Pending',
-            trailingColor: AppColors.warning,
-          ),
-          Divider(height: 18, color: _border(context)),
-          _roleTaskRow(
-            context,
-            icon: Icons.assignment_outlined,
-            title: 'MO-2026-004 — Emily Davis',
-            subtitle: 'Omeprazole 20 mg, once daily',
-            trailingText: 'Pending',
-            trailingColor: AppColors.warning,
-          ),
-          Divider(height: 18, color: _border(context)),
-          _roleTaskRow(
-            context,
-            icon: Icons.check_circle_outline,
-            title: 'MO-2026-001 — James Anderson',
-            subtitle: 'Paracetamol 500 mg, every 8 hours',
-            trailingText: 'Ready',
-            trailingColor: AppColors.success,
-          ),
+          for (var i = 0; i < queue.length; i++) ...[
+            if (i > 0) Divider(height: 18, color: _border(context)),
+            _roleTaskRow(
+              context,
+              icon: Icons.assignment_outlined,
+              title:
+                  '${queue[i].id} — '
+                  '${store.patientById(queue[i].patientId)?.fullName ?? queue[i].patientId}',
+              subtitle:
+                  '${store.medicationById(queue[i].medicationId)?.name ?? queue[i].medicationId} '
+                  '${queue[i].doseAmount}, ${queue[i].frequencyLabel}',
+              trailingText: queue[i].priority == 'Routine'
+                  ? 'Pending'
+                  : queue[i].priority,
+              trailingColor: AppColors.warning,
+            ),
+          ],
+          if (queue.isEmpty)
+            Text(
+              'The pharmacy queue is empty.',
+              style: TextStyle(color: _secondaryText(context), fontSize: 12),
+            ),
         ],
       ),
     );
   }
 
   Widget _buildDoctorOrdersSection(BuildContext context) {
+    final store = TrackingStore.instance;
+    final userId = AuthGuard.currentUser?.id;
+    final mine = store.orders
+        .where((o) => o.prescribedById == userId)
+        .take(3)
+        .toList();
+
     return _DashboardCard(
       title: 'Your Orders',
       onTap: () => _openDetail(context, DashboardDetailKind.doctorOrders),
@@ -667,23 +744,39 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 12),
-          _roleTaskRow(
-            context,
-            icon: Icons.assignment_outlined,
-            title: 'MO-2026-001 — Paracetamol 500 mg',
-            subtitle: 'James Anderson — every 8 hours',
-            trailingText: 'At pharmacy',
-            trailingColor: AppColors.warning,
-          ),
-          Divider(height: 18, color: _border(context)),
-          _roleTaskRow(
-            context,
-            icon: Icons.check_circle_outline,
-            title: 'MO-2026-003 — Ibuprofen 400 mg',
-            subtitle: 'Michael Brown — completed course',
-            trailingText: 'Completed',
-            trailingColor: AppColors.success,
-          ),
+          for (var i = 0; i < mine.length; i++) ...[
+            if (i > 0) Divider(height: 18, color: _border(context)),
+            _roleTaskRow(
+              context,
+              icon: Icons.assignment_outlined,
+              title:
+                  '${mine[i].id} — '
+                  '${store.medicationById(mine[i].medicationId)?.name ?? mine[i].medicationId} '
+                  '${mine[i].doseAmount}',
+              subtitle:
+                  '${store.patientById(mine[i].patientId)?.fullName ?? mine[i].patientId}'
+                  ' — ${mine[i].frequencyLabel}',
+              trailingText: switch (mine[i].status) {
+                TreatmentStatus.atPharmacy => 'At pharmacy',
+                TreatmentStatus.withNurse => 'With nurse',
+                TreatmentStatus.completed => 'Completed',
+                TreatmentStatus.cancelled => 'Cancelled',
+                TreatmentStatus.onHold => 'On hold',
+              },
+              trailingColor: switch (mine[i].status) {
+                TreatmentStatus.atPharmacy ||
+                TreatmentStatus.onHold => AppColors.warning,
+                TreatmentStatus.withNurse => AppColors.success,
+                TreatmentStatus.completed => AppColors.teal,
+                TreatmentStatus.cancelled => _secondaryText(context),
+              },
+            ),
+          ],
+          if (mine.isEmpty)
+            Text(
+              'No prescriptions yet.',
+              style: TextStyle(color: _secondaryText(context), fontSize: 12),
+            ),
         ],
       ),
     );
@@ -1543,7 +1636,8 @@ class _BarChartPainter extends CustomPainter {
 
     final chartWidth = size.width - left - right;
     final chartHeight = size.height - top - bottom;
-    const maxValue = 200.0;
+    final dataMax = [...successful, ...failed].reduce(math.max);
+    final maxValue = dataMax == 0 ? 1.0 : dataMax.toDouble();
 
     // Grid
     final gridPaint = Paint()
@@ -1566,7 +1660,10 @@ class _BarChartPainter extends CustomPainter {
       );
 
       final painter = TextPainter(
-        text: TextSpan(text: (200 - i * 50).toString(), style: labelStyle),
+        text: TextSpan(
+          text: (maxValue * (4 - i) / 4).round().toString(),
+          style: labelStyle,
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
 

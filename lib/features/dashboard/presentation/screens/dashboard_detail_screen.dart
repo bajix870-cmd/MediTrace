@@ -50,10 +50,10 @@ class DashboardDetailScreen extends StatelessWidget {
   String get _title => switch (kind) {
     DashboardDetailKind.patients => 'Patients — Full Details',
     DashboardDetailKind.medications => 'Medications — Full Details',
-    DashboardDetailKind.successfulChecks => 'Successful Checks — Details',
-    DashboardDetailKind.failedChecks => 'Failed Checks — Details',
-    DashboardDetailKind.activityChart => 'Verification Activity — Details',
-    DashboardDetailKind.resultsChart => 'Verification Results — Details',
+    DashboardDetailKind.successfulChecks => 'Doses Administered — Details',
+    DashboardDetailKind.failedChecks => 'Needs Follow-up — Details',
+    DashboardDetailKind.activityChart => 'Medication Activity — Details',
+    DashboardDetailKind.resultsChart => 'Medication Results — Details',
     DashboardDetailKind.systemActivity => 'System Activity — Details',
     DashboardDetailKind.priorityQueue => 'Priority Queue — Full Details',
     DashboardDetailKind.recentActivity => 'Recent Activity — Full List',
@@ -71,13 +71,12 @@ class DashboardDetailScreen extends StatelessWidget {
     DashboardDetailKind.successfulChecks =>
       'Doses confirmed administered by nurses',
     DashboardDetailKind.failedChecks =>
-      'Doses that need doctor follow-up (refused / missed / mismatch)',
+      'Doses that need doctor follow-up (refused / missed / overdue)',
     DashboardDetailKind.activityChart =>
-      'Successful and failed checks per day this week',
-    DashboardDetailKind.resultsChart =>
-      'How verification outcomes are distributed',
+      'Doses given and follow-ups per day this week',
+    DashboardDetailKind.resultsChart => 'How dose outcomes are distributed',
     DashboardDetailKind.systemActivity =>
-      'Check volume per hour today, peak times and response time',
+      'Tracking events per hour today and peak times',
     DashboardDetailKind.priorityQueue =>
       'Every case that currently requires attention',
     DashboardDetailKind.recentActivity =>
@@ -418,50 +417,37 @@ class DashboardDetailScreen extends StatelessWidget {
   }
 
   Widget _patientsBody(BuildContext context) {
+    // Matches the six patients shown on the Patients page.
     const demo = [
-      ('Sarah Ali', 'MRN-1001 · Ward A · Allergy: penicillin', 'WB-2026-001'),
-      (
-        'James Anderson',
-        'MRN-1002 · Ward A · No known allergies',
-        'WB-2026-002',
-      ),
-      ('Noor Karim', 'MRN-1003 · Ward B · Allergy: NSAID', 'Not linked'),
-      ('Ahmed Hassan', 'MRN-1004 · Ward B · No known allergies', 'WB-2026-004'),
-      ('Omar Saleh', 'MRN-1005 · Ward C · Allergy: sulfa', 'WB-2026-005'),
-      ('Emily Davis', 'MRN-1006 · Ward A · No known allergies', 'WB-2026-006'),
-      (
-        'Michael Brown',
-        'MRN-1007 · Ward C · Allergy: penicillin',
-        'Not linked',
-      ),
-      (
-        'Fatima Mohammed',
-        'MRN-1008 · Ward B · No known allergies',
-        'WB-2026-008',
-      ),
+      ('Sarah Ali', 'PT-001 · O+ · 28 yrs / Female', 'Active'),
+      ('Ahmed Hassan', 'PT-002 · A+ · 42 yrs / Male', 'Active'),
+      ('Noor Karim', 'PT-003 · B+ · 35 yrs / Female', 'Inactive'),
+      ('Omar Saleh', 'PT-004 · AB+ · 51 yrs / Male', 'Active'),
+      ('Mohammed Kareem', 'PT-005 · O- · 39 yrs / Male', 'Active'),
+      ('Layla Ahmed', 'PT-006 · A- · 24 yrs / Female', 'Inactive'),
     ];
     return Column(
       children: [
         _summaries(context, [
           (
             t: 'Total Patients',
-            v: '248',
-            s: '+12% this year',
+            v: '6',
+            s: 'Patients in the patients page',
             i: Icons.people_outline,
             c: AppColors.teal,
           ),
           (
             t: 'Active',
-            v: '231',
-            s: 'Currently admitted',
+            v: '4',
+            s: 'Currently active',
             i: Icons.favorite_outline,
             c: AppColors.success,
           ),
           (
-            t: 'With Wristband',
-            v: '186',
-            s: 'Linked smart wristbands',
-            i: Icons.watch_outlined,
+            t: 'Inactive',
+            v: '2',
+            s: 'Marked inactive',
+            i: Icons.person_off_outlined,
             c: AppColors.warning,
           ),
         ]),
@@ -469,84 +455,15 @@ class DashboardDetailScreen extends StatelessWidget {
         _listSection(
           context,
           title: 'Registered Patients',
-          subtitle: 'Showing recent records — demo data until the database is connected',
+          subtitle: 'The same six demo patients as the Patients page',
           entries: [
-            for (final p in demo)
+            for (final patient in demo)
               _Entry(
                 icon: Icons.person_outline,
-                title: p.$1,
-                subtitle: p.$2,
-                badgeLabel: p.$3 == 'Not linked' ? 'No wristband' : p.$3,
-                badgeType: p.$3 == 'Not linked'
-                    ? StatusType.error
-                    : StatusType.success,
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _medicationsBody(BuildContext context) {
-    final store = TrackingStore.instance;
-    const extra = [
-      ('Insulin', '100 IU · Injection', 24, 2, 'Low stock'),
-      ('Metformin', '500 mg · Tablet', 140, 0, 'Available'),
-      ('Omeprazole', '20 mg · Capsule', 96, 4, 'Available'),
-      ('Aspirin', '100 mg · Tablet', 9, 0, 'Low stock'),
-    ];
-    return Column(
-      children: [
-        _summaries(context, [
-          (
-            t: 'Medications',
-            v: '64',
-            s: 'Available medications',
-            i: Icons.medication_outlined,
-            c: AppColors.teal,
-          ),
-          (
-            t: 'Low Stock',
-            v: '${store.medications.where((m) => m.availableQuantity < 10).length + 2}',
-            s: 'Below 10 units — reorder',
-            i: Icons.warning_amber_outlined,
-            c: AppColors.warning,
-          ),
-          (
-            t: 'Reserved',
-            v: '${store.medications.fold<int>(0, (a, m) => a + m.reservedQuantity)}',
-            s: 'Confirmed treatments',
-            i: Icons.inventory_outlined,
-            c: AppColors.success,
-          ),
-        ]),
-        const SizedBox(height: 18),
-        _listSection(
-          context,
-          title: 'Medication Stock',
-          subtitle: 'Available vs reserved quantities (demo data)',
-          entries: [
-            for (final m in store.medications)
-              _Entry(
-                icon: Icons.medication_outlined,
-                title: '${m.name} ${m.strength}',
-                subtitle:
-                    '${m.form} · Available ${m.availableQuantity} · Reserved ${m.reservedQuantity}',
-                badgeLabel: m.availableQuantity < 10
-                    ? 'Low stock'
-                    : 'Available',
-                badgeType: m.availableQuantity < 10
-                    ? StatusType.warning
-                    : StatusType.success,
-              ),
-            for (final m in extra)
-              _Entry(
-                icon: Icons.medication_outlined,
-                title: '${m.$1} ${m.$2.split(' · ').first}',
-                subtitle:
-                    '${m.$2.split(' · ').last} · Available ${m.$3} · Reserved ${m.$4}',
-                badgeLabel: m.$5 == 'Available' ? 'Available' : 'Low stock',
-                badgeType: m.$5 == 'Available'
+                title: patient.$1,
+                subtitle: patient.$2,
+                badgeLabel: patient.$3,
+                badgeType: patient.$3 == 'Active'
                     ? StatusType.success
                     : StatusType.warning,
               ),
@@ -556,56 +473,123 @@ class DashboardDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _successfulBody(BuildContext context) {
-    const rows = [
-      ('Sarah Ali', 'Paracetamol 500 mg · Nurse Emily Carter'),
-      ('James Anderson', 'Amoxicillin 500 mg · Nurse Emily Carter'),
-      ('Noor Karim', 'Insulin 100 IU · Nurse Emily Carter'),
-      ('Ahmed Hassan', 'Metformin 500 mg · Nurse Emily Carter'),
-      ('Omar Saleh', 'Aspirin 100 mg · Nurse Emily Carter'),
-      ('Emily Davis', 'Omeprazole 20 mg · Nurse Emily Carter'),
+  Widget _medicationsBody(BuildContext context) {
+    // Matches the six medications shown on the Medications page.
+    const meds = [
+      ('Paracetamol', '500 mg', 'Tablet', 450, 100, 'Pfizer', 'Available'),
+      ('Amoxicillin', '500 mg', 'Capsule', 75, 100, 'GSK', 'Low Stock'),
+      ('Ibuprofen', '400 mg', 'Tablet', 0, 50, 'Abbott', 'Out of Stock'),
+      ('Omeprazole', '20 mg', 'Capsule', 230, 80, 'AstraZeneca', 'Available'),
+      ('Metformin', '850 mg', 'Tablet', 180, 100, 'Merck', 'Available'),
+      ('Cetirizine', '10 mg', 'Tablet', 35, 50, 'UCB', 'Low Stock'),
     ];
-    const times = ['09:42', '09:30', '09:15', '08:55', '08:40', '08:22'];
     return Column(
       children: [
         _summaries(context, [
           (
-            t: 'Successful Checks',
-            v: '1,284',
-            s: 'Verified successfully',
-            i: Icons.verified_outlined,
-            c: AppColors.success,
-          ),
-          (
-            t: 'Success Rate',
-            v: '93.9%',
-            s: 'Of all checks',
-            i: Icons.insights_outlined,
+            t: 'Medications',
+            v: '6',
+            s: 'Medications in the inventory page',
+            i: Icons.medication_outlined,
             c: AppColors.teal,
           ),
           (
-            t: 'Avg. Response',
-            v: '1.8 sec',
-            s: 'Average check time',
-            i: Icons.speed_outlined,
+            t: 'Low / Out',
+            v: '${meds.where((m) => m.$4 <= m.$5).length}',
+            s: 'At or below minimum stock',
+            i: Icons.warning_amber_outlined,
             c: AppColors.warning,
+          ),
+          (
+            t: 'Available',
+            v: '${meds.where((m) => m.$4 > m.$5).length}',
+            s: 'Above minimum stock',
+            i: Icons.inventory_outlined,
+            c: AppColors.success,
           ),
         ]),
         const SizedBox(height: 18),
         _listSection(
           context,
-          title: 'Recent Successful Administrations',
+          title: 'Medication Stock',
+          subtitle: 'The same six demo medications as the Medications page',
+          entries: [
+            for (final m in meds)
+              _Entry(
+                icon: Icons.medication_outlined,
+                title: '${m.$1} ${m.$2}',
+                subtitle: '${m.$3} · Stock ${m.$4} (min ${m.$5}) · ${m.$6}',
+                badgeLabel: m.$7,
+                badgeType: m.$7 == 'Available'
+                    ? StatusType.success
+                    : m.$7 == 'Low Stock'
+                    ? StatusType.warning
+                    : StatusType.error,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _successfulBody(BuildContext context) {
+    final store = TrackingStore.instance;
+    final administeredSteps = store.steps
+        .where((s) => s.action == TreatmentAction.doseAdministered)
+        .toList();
+    final given = store.orders.fold<int>(0, (sum, o) => sum + o.dosesGiven);
+    final skipped = store.orders.fold<int>(0, (sum, o) => sum + o.dosesSkipped);
+    final totalOutcomes = given + skipped;
+    final rate = totalOutcomes == 0
+        ? '—'
+        : '${(given / totalOutcomes * 100).round()}%';
+
+    return Column(
+      children: [
+        _summaries(context, [
+          (
+            t: 'Doses Administered',
+            v: '$given',
+            s: 'Confirmed by nurses',
+            i: Icons.verified_outlined,
+            c: AppColors.success,
+          ),
+          (
+            t: 'Refused / Missed',
+            v: '$skipped',
+            s: 'Recorded in medication tracking',
+            i: Icons.block,
+            c: AppColors.warning,
+          ),
+          (
+            t: 'Dose Success',
+            v: rate,
+            s: 'Of recorded dose outcomes',
+            i: Icons.insights_outlined,
+            c: AppColors.teal,
+          ),
+        ]),
+        const SizedBox(height: 18),
+        _listSection(
+          context,
+          title: 'Recent Administrations',
           subtitle:
               'Each confirmation turns the wristband green until the next dose',
           entries: [
-            for (var i = 0; i < rows.length; i++)
+            for (final step in administeredSteps)
               _Entry(
                 icon: Icons.check_circle_outline,
-                title: rows[i].$1,
-                subtitle: rows[i].$2,
+                title:
+                    store
+                        .patientById(store.orderById(step.orderId)?.patientId)
+                        ?.fullName ??
+                    step.orderId,
+                subtitle:
+                    '${store.medicationById(store.orderById(step.orderId)?.medicationId)?.name ?? ''} '
+                    '${store.orderById(step.orderId)?.doseAmount ?? ''} · ${step.actorRoleName} ${step.actorId}',
                 badgeLabel: 'Administered',
                 badgeType: StatusType.success,
-                trailing: times[i],
+                trailing: trackingFormatDateTime(step.createdAt),
               ),
           ],
         ),
@@ -614,70 +598,53 @@ class DashboardDetailScreen extends StatelessWidget {
   }
 
   Widget _failedBody(BuildContext context) {
-    const names = [
-      'Noor Karim',
-      'Ahmed Hassan',
-      'Sarah Ali',
-      'Omar Saleh',
-      'James Anderson',
-      'Emily Davis',
-      'Michael Brown',
-      'Fatima Mohammed',
-      'Ali Hussein',
-      'Layla Omar',
-      'Hassan Tariq',
-      'Maha Salman',
-    ];
-    const meds = [
-      'Insulin 100 IU',
-      'Amoxicillin 250 mg',
-      'Metformin 500 mg',
-      'Aspirin 100 mg',
-      'Ibuprofen 400 mg',
-      'Omeprazole 20 mg',
-      'Paracetamol 500 mg',
-      'Insulin 100 IU',
-      'Amoxicillin 500 mg',
-      'Metformin 850 mg',
-      'Aspirin 100 mg',
-      'Ibuprofen 400 mg',
-    ];
-    const reasons = [
-      'Mismatch — doctor review',
-      'Verification pending',
-      'Awaiting confirmation',
-      'Dose refused — follow-up',
-      'Dose missed — follow-up',
-      'Mismatch — doctor review',
-      'Verification pending',
-      'Dose refused — follow-up',
-      'Awaiting confirmation',
-      'Dose missed — follow-up',
-      'Mismatch — doctor review',
-      'Dose refused — follow-up',
-    ];
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
+    final followOrders = store.orders.where((o) => o.needsFollowUp).toList();
+    final refusedMissed = store.steps
+        .where(
+          (s) =>
+              s.action == TreatmentAction.doseRefused ||
+              s.action == TreatmentAction.doseMissed,
+        )
+        .toList();
+    final overdue = store.orders
+        .where((o) => TrackingStore.isDoseOverdue(o, now))
+        .toList();
+
+    String patientName(String? orderId) =>
+        store.patientById(store.orderById(orderId)?.patientId)?.fullName ??
+        orderId ??
+        '';
+    String medLabel(String? orderId) {
+      final order = store.orderById(orderId);
+      if (order == null) return '';
+      final med = store.medicationById(order.medicationId);
+      return '${med?.name ?? order.medicationId} ${order.doseAmount}';
+    }
+
     return Column(
       children: [
         _summaries(context, [
           (
-            t: 'Failed Checks',
-            v: '12',
-            s: 'Requires attention',
+            t: 'Needs Follow-up',
+            v: '${followOrders.length}',
+            s: 'Doctor review required',
             i: Icons.gpp_bad_outlined,
             c: AppColors.error,
           ),
           (
             t: 'Refused / Missed',
-            v: '6',
-            s: 'Doctor follow-up needed',
+            v: '${refusedMissed.length}',
+            s: 'Recorded in medication tracking',
             i: Icons.block,
             c: AppColors.warning,
           ),
           (
-            t: 'Mismatch',
-            v: '3',
-            s: 'Medication review needed',
-            i: Icons.error_outline,
+            t: 'Overdue Doses',
+            v: '${overdue.length}',
+            s: 'More than 30 minutes late',
+            i: Icons.alarm_outlined,
             c: AppColors.teal,
           ),
         ]),
@@ -685,18 +652,34 @@ class DashboardDetailScreen extends StatelessWidget {
         _listSection(
           context,
           title: 'Cases Requiring Attention',
-          subtitle: 'All 12 current failed checks (demo data)',
+          subtitle: 'Live follow-up cases from medication tracking',
           entries: [
-            for (var i = 0; i < names.length; i++)
+            for (final order in followOrders)
               _Entry(
                 icon: Icons.warning_amber_outlined,
-                title: names[i],
-                subtitle: meds[i],
-                badgeLabel: reasons[i],
-                badgeType: reasons[i].startsWith('Mismatch')
-                    ? StatusType.error
-                    : StatusType.warning,
-                trailing: 'Case ${i + 1}',
+                title: patientName(order.id),
+                subtitle: medLabel(order.id),
+                badgeLabel: 'Follow-up needed',
+                badgeType: StatusType.error,
+                trailing: order.id,
+              ),
+            for (final step in refusedMissed)
+              _Entry(
+                icon: Icons.warning_amber_outlined,
+                title: patientName(step.orderId),
+                subtitle: medLabel(step.orderId),
+                badgeLabel: step.action.label,
+                badgeType: StatusType.warning,
+                trailing: trackingFormatDateTime(step.createdAt),
+              ),
+            for (final order in overdue)
+              _Entry(
+                icon: Icons.alarm_outlined,
+                title: patientName(order.id),
+                subtitle: medLabel(order.id),
+                badgeLabel: 'Dose overdue',
+                badgeType: StatusType.warning,
+                trailing: trackingFormatDateTime(order.nextDoseAt),
               ),
           ],
         ),
@@ -706,31 +689,50 @@ class DashboardDetailScreen extends StatelessWidget {
 
   Widget _activityBody(BuildContext context) {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const successful = [85, 110, 96, 135, 120, 155, 170];
-    const failed = [8, 12, 7, 15, 9, 6, 10];
+    final successful = List<int>.filled(7, 0);
+    final failed = List<int>.filled(7, 0);
+    for (final step in TrackingStore.instance.steps) {
+      final day = step.createdAt.weekday - 1;
+      if (step.action == TreatmentAction.doseAdministered) {
+        successful[day]++;
+      } else if (step.action == TreatmentAction.doseRefused ||
+          step.action == TreatmentAction.doseMissed) {
+        failed[day]++;
+      }
+    }
     final totalS = successful.fold<int>(0, (a, b) => a + b);
     final totalF = failed.fold<int>(0, (a, b) => a + b);
+    final scale = (totalS > totalF ? totalS : totalF) == 0
+        ? 1
+        : (totalS > totalF ? totalS : totalF);
+    var bestDay = 0;
+    for (var i = 1; i < successful.length; i++) {
+      if (successful[i] > successful[bestDay]) bestDay = i;
+    }
+
     return Column(
       children: [
         _summaries(context, [
           (
-            t: 'Successful (Week)',
+            t: 'Dose Given (Week)',
             v: '$totalS',
-            s: 'Successful and failed checks this week',
+            s: 'Doses administered this week',
             i: Icons.check_circle_outline,
             c: AppColors.success,
           ),
           (
-            t: 'Failed (Week)',
+            t: 'Follow-up (Week)',
             v: '$totalF',
-            s: 'Successful and failed checks this week',
+            s: 'Refused or missed doses',
             i: Icons.cancel_outlined,
             c: AppColors.warning,
           ),
           (
             t: 'Best Day',
-            v: 'Sunday',
-            s: '170 successful checks',
+            v: totalS == 0 ? '—' : days[bestDay],
+            s: totalS == 0
+                ? 'No doses recorded yet'
+                : '${successful[bestDay]} doses given',
             i: Icons.emoji_events_outlined,
             c: AppColors.teal,
           ),
@@ -739,7 +741,7 @@ class DashboardDetailScreen extends StatelessWidget {
         _sectionCard(
           context,
           title: 'Daily Breakdown',
-          subtitle: 'Successful vs failed per day — bar length is proportional',
+          subtitle: 'Teal bar = dose given · Amber bar = follow-up',
           child: Column(
             children: [
               for (var i = 0; i < days.length; i++) ...[
@@ -762,14 +764,14 @@ class DashboardDetailScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             LinearProgressIndicator(
-                              value: successful[i] / 180,
+                              value: successful[i] / scale,
                               color: AppColors.teal,
                               backgroundColor: _tint(context),
                               minHeight: 8,
                             ),
                             const SizedBox(height: 4),
                             LinearProgressIndicator(
-                              value: failed[i] / 180,
+                              value: failed[i] / scale,
                               color: AppColors.warning,
                               backgroundColor: _tint(context),
                               minHeight: 8,
@@ -794,7 +796,7 @@ class DashboardDetailScreen extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               Text(
-                'Teal bar = successful · Amber bar = failed · Totals: $totalS successful, $totalF failed this week.',
+                'Totals: $totalS doses given, $totalF follow-ups this week.',
                 style: TextStyle(fontSize: 11, color: _secondary(context)),
               ),
             ],
@@ -805,27 +807,40 @@ class DashboardDetailScreen extends StatelessWidget {
   }
 
   Widget _resultsBody(BuildContext context) {
+    final store = TrackingStore.instance;
+    final given = store.orders.fold<int>(0, (sum, o) => sum + o.dosesGiven);
+    final skipped = store.orders.fold<int>(0, (sum, o) => sum + o.dosesSkipped);
+    final awaiting = store.orders
+        .where((o) => o.status == TreatmentStatus.withNurse)
+        .fold<int>(0, (sum, o) => sum + o.dosesRemaining);
+    final totalAll = given + skipped + awaiting;
+
+    double pct(int value) => totalAll == 0 ? 0 : value / totalAll * 100;
+    final givenPct = pct(given);
+    final followPct = pct(skipped);
+    final awaitingPct = pct(awaiting);
+
     return Column(
       children: [
         _summaries(context, [
           (
-            t: 'Success Rate',
-            v: '93.9%',
-            s: 'Distribution of verification outcomes',
+            t: 'Dose Success',
+            v: '${givenPct.round()}%',
+            s: 'Given of all tracked doses',
             i: Icons.insights_outlined,
             c: AppColors.success,
           ),
           (
-            t: 'Total Checks',
-            v: '1,367',
-            s: 'Successful + pending + mismatch',
+            t: 'Total Outcomes',
+            v: '${given + skipped}',
+            s: 'Given + follow-up doses',
             i: Icons.fact_check_outlined,
             c: AppColors.teal,
           ),
           (
-            t: 'Pending Review',
-            v: '4.1%',
-            s: 'Waiting for doctor/pharmacy review',
+            t: 'Awaiting Dose',
+            v: '$awaiting',
+            s: 'Doses still to give with the nurse',
             i: Icons.hourglass_top_outlined,
             c: AppColors.warning,
           ),
@@ -834,11 +849,23 @@ class DashboardDetailScreen extends StatelessWidget {
         _kvSection(
           context,
           title: 'Outcome Distribution',
-          subtitle: 'Percentages with matching counts (demo data)',
-          rows: const [
-            ('Successful', '93.9% — 1,284 checks', AppColors.teal),
-            ('Pending review', '4.1% — 56 checks', AppColors.warning),
-            ('Mismatch', '2.0% — 27 checks', AppColors.error),
+          subtitle: 'Percentages with matching counts (live tracking data)',
+          rows: [
+            (
+              'Dose given',
+              '${givenPct.round()}% — $given doses',
+              AppColors.teal,
+            ),
+            (
+              'Follow-up needed',
+              '${followPct.round()}% — $skipped doses',
+              AppColors.warning,
+            ),
+            (
+              'Awaiting dose',
+              '${awaitingPct.round()}% — $awaiting doses',
+              AppColors.navy,
+            ),
           ],
         ),
         const SizedBox(height: 18),
@@ -846,26 +873,26 @@ class DashboardDetailScreen extends StatelessWidget {
           context,
           title: 'What Each Outcome Means',
           subtitle: 'How the workflow treats each result',
-          entries: const [
+          entries: [
             _Entry(
               icon: Icons.check_circle_outline,
-              title: 'Successful',
-              subtitle: 'Pharmacy confirmed and nurse administered. The wristband turns green until the next dose.',
-              badgeLabel: '93.9%',
+              title: 'Dose given',
+              subtitle: 'Nurse administered the dose. The wristband turns green until the next dose.',
+              badgeLabel: '${givenPct.round()}%',
               badgeType: StatusType.success,
             ),
             _Entry(
               icon: Icons.hourglass_top_outlined,
-              title: 'Pending review',
-              subtitle: 'Prescription is with pharmacy or waiting for a nurse confirmation.',
-              badgeLabel: '4.1%',
+              title: 'Awaiting dose',
+              subtitle: 'Pharmacy confirmed the treatment and the next dose is scheduled with the nurse.',
+              badgeLabel: '${awaitingPct.round()}%',
               badgeType: StatusType.warning,
             ),
             _Entry(
               icon: Icons.error_outline,
-              title: 'Mismatch',
-              subtitle: 'A problem was detected (refused, missed or wrong item). Doctor follow-up is required.',
-              badgeLabel: '2.0%',
+              title: 'Follow-up needed',
+              subtitle: 'The patient refused or missed a dose. Doctor follow-up is required.',
+              badgeLabel: '${followPct.round()}%',
               badgeType: StatusType.error,
             ),
           ],
@@ -875,7 +902,8 @@ class DashboardDetailScreen extends StatelessWidget {
   }
 
   Widget _systemBody(BuildContext context) {
-    const values = [45, 65, 52, 88, 72, 110, 96, 130, 115, 145, 125, 160];
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
     const labels = [
       '08:00',
       '09:00',
@@ -890,28 +918,47 @@ class DashboardDetailScreen extends StatelessWidget {
       '18:00',
       '19:00',
     ];
-    final total = values.fold<int>(0, (a, b) => a + b);
+    final values = List<int>.filled(labels.length, 0);
+    var todayEvents = 0;
+    var doseEvents = 0;
+    for (final step in store.steps) {
+      final at = step.createdAt;
+      if (at.year == now.year && at.month == now.month && at.day == now.day) {
+        todayEvents++;
+        if (step.action == TreatmentAction.doseAdministered) doseEvents++;
+        if (at.hour >= 8 && at.hour < 20) values[at.hour - 8]++;
+      }
+    }
+    var peakIndex = 0;
+    for (var i = 1; i < values.length; i++) {
+      if (values[i] > values[peakIndex]) peakIndex = i;
+    }
+    final peakCount = values[peakIndex];
+    final scale = peakCount == 0 ? 1 : peakCount;
+
     return Column(
       children: [
         _summaries(context, [
           (
-            t: 'Total Checks',
-            v: '1,284',
-            s: 'Verification volume throughout the day',
+            t: 'Total Events',
+            v: '$todayEvents',
+            s: 'Prescriptions, confirmations and doses today',
             i: Icons.fact_check_outlined,
             c: AppColors.teal,
           ),
           (
-            t: 'Avg. Response',
-            v: '1.8 sec',
-            s: 'Average check time today',
-            i: Icons.speed_outlined,
+            t: 'Dose Events',
+            v: '$doseEvents',
+            s: 'Administrations recorded today',
+            i: Icons.verified_outlined,
             c: AppColors.success,
           ),
           (
             t: 'Peak Hour',
-            v: '19:00',
-            s: '160 checks in one hour',
+            v: todayEvents == 0 ? '—' : labels[peakIndex],
+            s: todayEvents == 0
+                ? 'No events recorded today'
+                : '$peakCount events in that hour',
             i: Icons.show_chart_outlined,
             c: AppColors.warning,
           ),
@@ -919,8 +966,8 @@ class DashboardDetailScreen extends StatelessWidget {
         const SizedBox(height: 18),
         _sectionCard(
           context,
-          title: 'Hourly Volume',
-          subtitle: 'Checks per hour today — total of listed hours: $total',
+          title: 'Hourly Tracking Events',
+          subtitle: 'Events per hour today — from the live audit trail',
           child: Column(
             children: [
               for (var i = 0; i < labels.length; i++) ...[
@@ -941,7 +988,7 @@ class DashboardDetailScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: LinearProgressIndicator(
-                          value: values[i] / 170,
+                          value: values[i] / scale,
                           color: AppColors.teal,
                           backgroundColor: _tint(context),
                           minHeight: 8,
@@ -970,58 +1017,56 @@ class DashboardDetailScreen extends StatelessWidget {
   }
 
   Widget _priorityBody(BuildContext context) {
-    const cases = [
-      ('Noor Karim', 'Insulin 100 IU', 'Medication mismatch', 'High', true),
-      (
-        'Ahmed Hassan',
-        'Amoxicillin 250 mg',
-        'Verification pending',
-        'Review',
-        false,
-      ),
-      (
-        'Sarah Ali',
-        'Metformin 500 mg',
-        'Awaiting confirmation',
-        'Review',
-        false,
-      ),
-      (
-        'Omar Saleh',
-        'Aspirin 100 mg',
-        'Dose refused — doctor notified',
-        'High',
-        true,
-      ),
-      (
-        'Layla Omar',
-        'Ibuprofen 400 mg',
-        'Dose missed — follow-up',
-        'Review',
-        false,
-      ),
+    final store = TrackingStore.instance;
+    final now = DateTime.now();
+
+    String patientName(TreatmentOrder order) =>
+        store.patientById(order.patientId)?.fullName ?? order.patientId;
+    String medLabel(TreatmentOrder order) =>
+        '${store.medicationById(order.medicationId)?.name ?? order.medicationId} '
+        '${order.doseAmount}';
+
+    final cases = <(String, String, String, String, bool)>[
+      for (final order in store.orders.where((o) => o.needsFollowUp))
+        (patientName(order), medLabel(order), 'Follow-up needed', 'High', true),
+      for (final order in store.orders.where(
+        (o) => TrackingStore.isDoseOverdue(o, now),
+      ))
+        (patientName(order), medLabel(order), 'Dose overdue', 'High', true),
+      for (final order in store.pharmacyQueue.where(
+        (o) => TrackingStore.isPharmacyOverdue(o, now),
+      ))
+        (
+          patientName(order),
+          medLabel(order),
+          'Waiting at pharmacy',
+          'Review',
+          false,
+        ),
     ];
+    final highCount = cases.where((c) => c.$5).length;
+
     return Column(
       children: [
         _summaries(context, [
           (
             t: 'Open Cases',
-            v: '3 Cases',
+            v: '${cases.length} Cases',
             s: 'Cases requiring attention',
             i: Icons.priority_high_outlined,
             c: AppColors.error,
           ),
           (
             t: 'High Severity',
-            v: '2',
+            v: '$highCount',
             s: 'Act on these first',
             i: Icons.warning_amber_outlined,
             c: AppColors.warning,
           ),
           (
             t: 'Review',
-            v: '3',
-            s: 'Waiting for confirmation',
+            v: '${cases.length - highCount}',
+            s: 'Waiting for pharmacy confirmation',
             i: Icons.hourglass_top_outlined,
             c: AppColors.teal,
           ),
@@ -1030,7 +1075,7 @@ class DashboardDetailScreen extends StatelessWidget {
         _listSection(
           context,
           title: 'All Priority Cases',
-          subtitle: 'Full queue — demo data until the backend is connected',
+          subtitle: 'Live priority cases from medication tracking',
           entries: [
             for (final c in cases)
               _Entry(
