@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:medi_trace/core/auth/user_role.dart';
 
 import '../core/widgets/medi_trace_logo.dart';
+import '../core/localization/app_language.dart';
 import '../core/theme/theme_controller.dart';
 import '../core/auth/auth_controller.dart';
 import '../core/auth/auth_guard.dart';
@@ -46,6 +47,7 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     // Rebuild navigation when permissions or accounts change (admin
     // edits them from the Users & Permissions screen).
+    LanguageController.instance.addListener(_rebuild);
     PermissionStore.instance.addListener(_rebuild);
     MockAuthService.instance.addListener(_rebuild);
     _authController.addListener(_rebuild);
@@ -64,6 +66,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    LanguageController.instance.removeListener(_rebuild);
     PermissionStore.instance.removeListener(_rebuild);
     MockAuthService.instance.removeListener(_rebuild);
     _authController.removeListener(_rebuild);
@@ -197,11 +200,12 @@ class _AppShellState extends State<AppShell> {
     return _authController.currentUser?.role.displayName ?? 'Unknown Role';
   }
 
-  String get _pageTitle =>
-      _showAccount ? 'My Account' : _navigationItems[_selectedIndex].title;
+  String get _pageTitle => _showAccount
+      ? 'My Account'.tr
+      : _navigationItems[_selectedIndex].title.tr;
 
   String get _pageSection =>
-      _showAccount ? 'ACCOUNT' : _navigationItems[_selectedIndex].section;
+      _showAccount ? 'ACCOUNT'.tr : _navigationItems[_selectedIndex].section.tr;
 
   // --------------------------------------------------
   // NAVIGATION
@@ -350,10 +354,10 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildSidebarFooter(bool compact) {
     if (compact) {
-      return const Padding(
-        padding: EdgeInsets.only(bottom: 16),
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
         child: Tooltip(
-          message: 'Demo Environment',
+          message: 'Demo Environment'.tr,
           child: Icon(
             Icons.monitor_heart_outlined,
             color: Color(0xFF7FB8AD),
@@ -372,12 +376,12 @@ class _AppShellState extends State<AppShell> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFF34565A)),
         ),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                DecoratedBox(
+                const DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.success,
                     shape: BoxShape.circle,
@@ -386,7 +390,7 @@ class _AppShellState extends State<AppShell> {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Demo Environment',
+                  'Demo Environment'.tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 12,
@@ -397,7 +401,7 @@ class _AppShellState extends State<AppShell> {
             ),
             SizedBox(height: 6),
             Text(
-              'Simulated hospital data — frontend demo build.',
+              'Simulated hospital data — frontend demo build.'.tr,
               style: TextStyle(
                 color: Color(0xFFA9C1BE),
                 fontSize: 10,
@@ -406,7 +410,7 @@ class _AppShellState extends State<AppShell> {
             ),
             SizedBox(height: 8),
             Text(
-              'MediTrace v1.0',
+              'MediTrace v1.0'.tr,
               style: TextStyle(
                 color: Color(0xFF7FB8AD),
                 fontSize: 10,
@@ -437,7 +441,7 @@ class _AppShellState extends State<AppShell> {
         children: [
           const MediTraceIcon(width: 41),
           const SizedBox(width: 11),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -465,7 +469,7 @@ class _AppShellState extends State<AppShell> {
                 ),
                 SizedBox(height: 3),
                 Text(
-                  'CLINICAL VERIFICATION',
+                  'CLINICAL VERIFICATION'.tr,
                   style: TextStyle(
                     color: Color(0xFF9DB8B5),
                     fontSize: 8,
@@ -489,12 +493,12 @@ class _AppShellState extends State<AppShell> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 20, 12, 10),
       child: Text(
-        title,
-        style: const TextStyle(
-          color: Color(0xFF8EAAA7),
+        title.tr,
+        style: TextStyle(
+          color: const Color(0xFF8EAAA7),
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          letterSpacing: 1.3,
+          letterSpacing: LanguageController.instance.isArabic ? 0 : 1.3,
         ),
       ),
     );
@@ -509,7 +513,7 @@ class _AppShellState extends State<AppShell> {
     final selected = !_showAccount && _selectedIndex == index;
 
     return Tooltip(
-      message: compact ? item.title : '',
+      message: compact ? item.title.tr : '',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: InkWell(
@@ -557,7 +561,7 @@ class _AppShellState extends State<AppShell> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      item.title,
+                      item.title.tr,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -742,7 +746,7 @@ class _AppShellState extends State<AppShell> {
                       Row(
                         children: [
                           Text(
-                            'Workspace',
+                            'Workspace'.tr,
                             style: TextStyle(
                               color: secondaryText,
                               fontSize: 11,
@@ -819,6 +823,23 @@ class _AppShellState extends State<AppShell> {
 
                 _buildAppearanceButton(),
 
+                TextButton(
+                  onPressed: () => LanguageController.instance.toggle(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: secondaryText,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(
+                    LanguageController.instance.isArabic
+                        ? 'English'
+                        : 'العربية',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+
                 IconButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -829,7 +850,7 @@ class _AppShellState extends State<AppShell> {
                   ),
                   icon: const Icon(Icons.notifications_none_rounded),
                   color: secondaryText,
-                  tooltip: 'Priority Queue',
+                  tooltip: 'Priority Queue'.tr,
                 ),
 
                 const SizedBox(width: 3),
@@ -906,8 +927,8 @@ class _AppShellState extends State<AppShell> {
       _selectPage(index);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This section is not available for your role.'),
+        SnackBar(
+          content: Text('This section is not available for your role.'.tr),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -930,7 +951,7 @@ class _AppShellState extends State<AppShell> {
         results.add((
           icon: Icons.person_outline,
           title: patient.fullName,
-          subtitle: 'Patient · ${patient.mrn} · ${patient.wardId}',
+          subtitle: '${'Patient ·'.tr} ${patient.mrn} · ${patient.wardId}',
           pageIndex: 1,
         ));
       }
@@ -942,7 +963,7 @@ class _AppShellState extends State<AppShell> {
           icon: Icons.medication_outlined,
           title: '${medication.name} ${medication.strength}',
           subtitle:
-              'Medication · ${medication.form} · available ${medication.availableQuantity}',
+              '${'Medication ·'.tr} ${medication.form} · ${'available'.tr} ${medication.availableQuantity}',
           pageIndex: 2,
         ));
       }
@@ -968,11 +989,11 @@ class _AppShellState extends State<AppShell> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Results for "$rawQuery"'),
+        title: Text('${'Results for'.tr} "$rawQuery"'),
         content: SizedBox(
           width: 440,
           child: results.isEmpty
-              ? const Text('No matches in the demo tracking data.')
+              ? Text('No matches in the demo tracking data.'.tr)
               : SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -980,8 +1001,8 @@ class _AppShellState extends State<AppShell> {
                       for (final result in results.take(8))
                         ListTile(
                           leading: Icon(result.icon),
-                          title: Text(result.title),
-                          subtitle: Text(result.subtitle),
+                          title: Text(result.title.tr),
+                          subtitle: Text(result.subtitle.tr),
                           trailing: const Icon(Icons.arrow_forward, size: 18),
                           onTap: () {
                             Navigator.pop(dialogContext);
@@ -995,7 +1016,7 @@ class _AppShellState extends State<AppShell> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+            child: Text('Close'.tr),
           ),
         ],
       ),
@@ -1020,7 +1041,7 @@ class _AppShellState extends State<AppShell> {
       textInputAction: TextInputAction.search,
       style: TextStyle(fontSize: 12, color: primaryText),
       decoration: InputDecoration(
-        hintText: 'Search patients, medications...',
+        hintText: 'Search patients, medications...'.tr,
         hintStyle: TextStyle(fontSize: 11, color: secondaryText),
         prefixIcon: Icon(Icons.search_rounded, size: 18, color: secondaryText),
         filled: true,
@@ -1048,12 +1069,12 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildContent() {
     if (_showAccount) {
-      return const AccountScreen(embedded: true);
+      return AccountScreen(embedded: true);
     }
 
     if (!_visibleNavigationIndices.contains(_selectedIndex)) {
-      return const Center(
-        child: Text('You do not have permission to access this section.'),
+      return Center(
+        child: Text('You do not have permission to access this section.'.tr),
       );
     }
 
@@ -1067,25 +1088,25 @@ class _AppShellState extends State<AppShell> {
         );
 
       case 1:
-        return const PatientsScreen();
+        return PatientsScreen();
 
       case 2:
-        return const MedicationsScreen();
+        return MedicationsScreen();
 
       case 3:
-        return const MedicationOrdersScreen();
+        return MedicationOrdersScreen();
 
       case 4:
-        return const MedicationTrackingScreen();
+        return MedicationTrackingScreen();
 
       case 5:
-        return const HistoryScreen();
+        return HistoryScreen();
 
       case 6:
-        return const WristbandsScreen();
+        return WristbandsScreen();
 
       case 7:
-        return const UsersPermissionsScreen();
+        return UsersPermissionsScreen();
 
       case 8:
         return Padding(
@@ -1116,7 +1137,7 @@ class _AppShellState extends State<AppShell> {
               ),
               const SizedBox(height: 8),
               Text(
-                'This section is under development.',
+                'This section is under development.'.tr,
                 style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
               ),
             ],

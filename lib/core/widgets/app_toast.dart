@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_language.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
@@ -91,7 +92,7 @@ class _ToastContent extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(
-            message,
+            message.tr,
             style: TextStyle(
               color: isDark ? AppColors.darkTextPrimary : Colors.white,
               fontSize: 13,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -98,16 +99,16 @@ class UsersPermissionsScreen extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
+        title: Text(title.tr),
+        content: Text(message.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(confirmLabel),
+            child: Text(confirmLabel.tr),
           ),
         ],
       ),
@@ -122,8 +123,8 @@ class UsersPermissionsScreen extends StatelessWidget {
       AppToast.show(
         context,
         message: user.isActive
-            ? '${user.fullName} deactivated.'
-            : '${user.fullName} activated.',
+            ? '${user.fullName} ${'deactivated.'.tr}'
+            : '${user.fullName} ${'activated.'.tr}',
         type: ToastType.success,
       );
     } catch (e) {
@@ -146,7 +147,7 @@ class UsersPermissionsScreen extends StatelessWidget {
       if (!context.mounted) return;
       AppToast.show(
         context,
-        message: '${user.fullName} deleted.',
+        message: '${user.fullName} ${'deleted.'.tr}',
         type: ToastType.success,
       );
     } catch (e) {
@@ -222,7 +223,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      title.tr,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -231,7 +232,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      subtitle,
+                      subtitle.tr,
                       style: TextStyle(
                         fontSize: 12,
                         color: _textSecondary(context),
@@ -273,7 +274,7 @@ class UsersPermissionsScreen extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        '${user.email} · ${user.id} · since ${_formatDate(user.createdAt)}',
+        '${user.email} · ${user.id} · ${'since'.tr} ${_formatDate(user.createdAt)}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -292,7 +293,7 @@ class UsersPermissionsScreen extends StatelessWidget {
             showIcon: false,
           ),
           IconButton(
-            tooltip: 'Edit account',
+            tooltip: 'Edit account'.tr,
             icon: const Icon(Icons.edit_outlined, size: 20),
             onPressed: () => _showUserDialog(context, editing: user),
           ),
@@ -365,7 +366,7 @@ class UsersPermissionsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Users & Permissions',
+                'Users & Permissions'.tr,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
@@ -374,7 +375,7 @@ class UsersPermissionsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Manage accounts and what each role can do in MediTrace.',
+                'Manage accounts and what each role can do in MediTrace.'.tr,
                 style: TextStyle(fontSize: 13, color: _textSecondary(context)),
               ),
               const SizedBox(height: 24),
@@ -382,13 +383,12 @@ class UsersPermissionsScreen extends StatelessWidget {
                 context,
                 title: 'System Users',
                 subtitle:
-                    '${users.length} accounts · '
-                    '${users.where((u) => u.isActive).length} active — add, edit, '
-                    'deactivate or delete any account',
+                    '${users.length} ${'accounts'.tr} · '
+                    '${users.where((u) => u.isActive).length} ${'active — add, edit, deactivate or delete any account'.tr}',
                 trailing: FilledButton.icon(
                   onPressed: () => _showUserDialog(context),
                   icon: const Icon(Icons.person_add_outlined, size: 18),
-                  label: const Text('Add User'),
+                  label: Text('Add User'.tr),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.teal,
                     foregroundColor: Colors.white,
@@ -404,7 +404,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                       child: TextButton.icon(
                         onPressed: () => _resetUsers(context),
                         icon: const Icon(Icons.restart_alt, size: 16),
-                        label: const Text('Reset demo accounts'),
+                        label: Text('Reset demo accounts'.tr),
                       ),
                     ),
                   ],
@@ -419,7 +419,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                     'Clinical steps can only belong to their own role.',
                 trailing: TextButton(
                   onPressed: () => _resetPermissions(context),
-                  child: const Text('Reset all'),
+                  child: Text('Reset all'.tr),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,7 +434,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '${role.displayName} Permissions',
+                            '${role.displayName} ${'Permissions'.tr}',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -453,7 +453,7 @@ class UsersPermissionsScreen extends StatelessWidget {
                             TextButton(
                               onPressed: () =>
                                   PermissionStore.instance.resetRole(role),
-                              child: const Text('Reset defaults'),
+                              child: Text('Reset defaults'.tr),
                             ),
                           ],
                         ],
@@ -461,10 +461,8 @@ class UsersPermissionsScreen extends StatelessWidget {
                       if (role == UserRole.admin) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Full system access — fixed. In medication '
-                          'tracking the clinical steps stay with their '
-                          'roles: doctor prescribes → pharmacist confirms '
-                          '→ nurse administers.',
+                          'Full system access — fixed. In medication tracking the clinical steps stay with their roles: doctor prescribes → pharmacist confirms → nurse administers.'
+                              .tr,
                           style: TextStyle(
                             fontSize: 12,
                             color: _textSecondary(context),
@@ -480,9 +478,8 @@ class UsersPermissionsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Changes are saved on this device. In the backend phase, '
-                'users and permissions move server-side and every change '
-                'is re-checked on the server.',
+                'Changes are saved on this device. In the backend phase, users and permissions move server-side and every change is re-checked on the server.'
+                    .tr,
                 style: TextStyle(fontSize: 12, color: _textSecondary(context)),
               ),
             ],
@@ -558,7 +555,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         Navigator.pop(context);
         AppToast.show(
           context,
-          message: 'Account updated.',
+          message: 'Account updated.'.tr,
           type: ToastType.success,
         );
       } else {
@@ -573,7 +570,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         AppToast.show(
           context,
           message:
-              '${created.fullName} added as ${created.role.displayName} (${created.id}).',
+              '${created.fullName} ${'added as'.tr} ${created.role.displayName} (${created.id}).',
           type: ToastType.success,
         );
       }
@@ -603,34 +600,34 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      '${widget.editing!.id} · member since '
+                      '${widget.editing!.id} · ${'member since'.tr} '
                       '${widget.editing!.createdAt.day}/${widget.editing!.createdAt.month}/${widget.editing!.createdAt.year}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Full name',
+                  decoration: InputDecoration(
+                    labelText: 'Full name'.tr,
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   validator: (value) => (value?.trim().isEmpty ?? true)
-                      ? 'Please enter the full name.'
+                      ? 'Please enter the full name.'.tr
                       : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: 'Email'.tr,
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (value) {
                     final text = value?.trim() ?? '';
-                    if (text.isEmpty) return 'Please enter the email.';
+                    if (text.isEmpty) return 'Please enter the email.'.tr;
                     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
-                      return 'Please enter a valid email address.';
+                      return 'Please enter a valid email address.'.tr;
                     }
                     return null;
                   },
@@ -638,8 +635,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<UserRole>(
                   initialValue: _role,
-                  decoration: const InputDecoration(
-                    labelText: 'Role',
+                  decoration: InputDecoration(
+                    labelText: 'Role'.tr,
                     prefixIcon: Icon(Icons.badge_outlined),
                   ),
                   items: [
@@ -684,7 +681,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                       return _isEditing ? null : 'Please enter a password.';
                     }
                     if (text.length < 6) {
-                      return 'Password must be at least 6 characters.';
+                      return 'Password must be at least 6 characters.'.tr;
                     }
                     return null;
                   },
@@ -693,7 +690,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Account active'),
+                    title: Text('Account active'.tr),
                     subtitle: Text(
                       _isSelf
                           ? 'You cannot deactivate your own account.'
@@ -713,11 +710,11 @@ class _UserFormDialogState extends State<_UserFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text('Cancel'.tr),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(_isEditing ? 'Save Changes' : 'Add User'),
+          child: Text(_isEditing ? 'Save Changes'.tr : 'Add User'.tr),
         ),
       ],
     );

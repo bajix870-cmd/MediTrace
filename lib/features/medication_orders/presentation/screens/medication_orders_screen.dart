@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/status_badge.dart';
 
@@ -221,7 +222,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Medication Orders',
+              'Medication Orders'.tr,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -230,7 +231,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Create and manage patient medication orders.',
+              'Create and manage patient medication orders.'.tr,
               style: TextStyle(fontSize: 13, color: _secondaryText(context)),
             ),
           ],
@@ -241,7 +242,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
               ? () => _showOrderDialog()
               : null,
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('New Order'),
+          label: Text('New Order'.tr),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.teal,
             foregroundColor: Colors.white,
@@ -368,7 +369,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  data.title,
+                  data.title.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -379,7 +380,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  data.subtitle,
+                  data.subtitle.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -409,7 +410,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           onChanged: (_) => setState(() {}),
           style: TextStyle(color: _primaryText(context), fontSize: 13),
           decoration: InputDecoration(
-            hintText: 'Search patient, medication, doctor or order ID...',
+            hintText: 'Search patient, medication, doctor or order ID...'.tr,
             hintStyle: TextStyle(color: _secondaryText(context)),
             prefixIcon: Icon(Icons.search, color: _secondaryText(context)),
             suffixIcon: searchController.text.isNotEmpty
@@ -422,7 +423,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                       size: 18,
                       color: _secondaryText(context),
                     ),
-                    tooltip: 'Clear search',
+                    tooltip: 'Clear search'.tr,
                   )
                 : null,
             filled: true,
@@ -449,7 +450,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           iconEnabledColor: _secondaryText(context),
           style: TextStyle(color: _primaryText(context), fontSize: 13),
           decoration: InputDecoration(
-            labelText: 'Order Status',
+            labelText: 'Order Status'.tr,
             labelStyle: TextStyle(color: _secondaryText(context)),
             filled: true,
             fillColor: _surface(context),
@@ -470,13 +471,13 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
               borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
             ),
           ),
-          items: const [
-            DropdownMenuItem(value: 'All', child: Text('All Orders')),
-            DropdownMenuItem(value: 'Active', child: Text('Active')),
-            DropdownMenuItem(value: 'Pending', child: Text('Pending')),
-            DropdownMenuItem(value: 'Completed', child: Text('Completed')),
-            DropdownMenuItem(value: 'Expired', child: Text('Expired')),
-            DropdownMenuItem(value: 'Cancelled', child: Text('Cancelled')),
+          items: [
+            DropdownMenuItem(value: 'All', child: Text('All Orders'.tr)),
+            DropdownMenuItem(value: 'Active', child: Text('Active'.tr)),
+            DropdownMenuItem(value: 'Pending', child: Text('Pending'.tr)),
+            DropdownMenuItem(value: 'Completed', child: Text('Completed'.tr)),
+            DropdownMenuItem(value: 'Expired', child: Text('Expired'.tr)),
+            DropdownMenuItem(value: 'Cancelled', child: Text('Cancelled'.tr)),
           ],
           onChanged: (value) {
             if (value != null) {
@@ -488,7 +489,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
         final resetButton = OutlinedButton.icon(
           onPressed: hasActiveFilters ? _resetFilters : null,
           icon: const Icon(Icons.restart_alt, size: 17),
-          label: const Text('Reset'),
+          label: Text('Reset'.tr),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.teal,
             side: BorderSide(color: _border(context)),
@@ -548,7 +549,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Medication Order Records',
+                        'Medication Order Records'.tr,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -557,7 +558,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Track prescriptions and treatment schedules.',
+                        'Track prescriptions and treatment schedules.'.tr,
                         style: TextStyle(
                           fontSize: 11,
                           color: _secondaryText(context),
@@ -576,7 +577,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '${items.length} records',
+                    '${items.length} ${'records'.tr}',
                     style: const TextStyle(
                       color: AppColors.teal,
                       fontSize: 11,
@@ -621,17 +622,17 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                         fontSize: 13,
                         color: _primaryText(context),
                       ),
-                      columns: const [
-                        DataColumn(label: Text('ORDER ID')),
-                        DataColumn(label: Text('PATIENT')),
-                        DataColumn(label: Text('MEDICATION')),
-                        DataColumn(label: Text('DOSAGE')),
-                        DataColumn(label: Text('FREQUENCY')),
-                        DataColumn(label: Text('START DATE')),
-                        DataColumn(label: Text('END DATE')),
-                        DataColumn(label: Text('PRIORITY')),
-                        DataColumn(label: Text('STATUS')),
-                        DataColumn(label: Text('ACTIONS')),
+                      columns: [
+                        DataColumn(label: Text('ORDER ID'.tr)),
+                        DataColumn(label: Text('PATIENT'.tr)),
+                        DataColumn(label: Text('MEDICATION'.tr)),
+                        DataColumn(label: Text('DOSAGE'.tr)),
+                        DataColumn(label: Text('FREQUENCY'.tr)),
+                        DataColumn(label: Text('START DATE'.tr)),
+                        DataColumn(label: Text('END DATE'.tr)),
+                        DataColumn(label: Text('PRIORITY'.tr)),
+                        DataColumn(label: Text('STATUS'.tr)),
+                        DataColumn(label: Text('ACTIONS'.tr)),
                       ],
                       rows: items.map((order) {
                         return DataRow(
@@ -677,7 +678,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                             ),
                             DataCell(Text(order.medication)),
                             DataCell(Text(order.dosage)),
-                            DataCell(Text(order.frequency)),
+                            DataCell(Text(order.frequency.tr)),
                             DataCell(Text(_formatDate(order.startDate))),
                             DataCell(Text(_formatDate(order.endDate))),
                             DataCell(_buildPriorityBadge(order.priority)),
@@ -723,7 +724,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Showing ${items.length} of ${orders.length} orders',
+              '${'Showing'.tr} ${items.length} ${'of'.tr} ${orders.length} ${'orders'.tr}',
               style: TextStyle(color: _secondaryText(context), fontSize: 11),
             ),
           ),
@@ -749,7 +750,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'No medication orders found',
+              'No medication orders found'.tr,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -758,7 +759,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Try changing your search or filter criteria.',
+              'Try changing your search or filter criteria.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: _secondaryText(context)),
             ),
@@ -767,7 +768,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
               TextButton.icon(
                 onPressed: _resetFilters,
                 icon: const Icon(Icons.restart_alt, size: 17),
-                label: const Text('Reset Filters'),
+                label: Text('Reset Filters'.tr),
                 style: TextButton.styleFrom(foregroundColor: AppColors.teal),
               ),
             ],
@@ -834,7 +835,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 4),
           Text(
-            priority,
+            priority.tr,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -1056,7 +1057,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                                 fontSize: 13,
                               ),
                               decoration: InputDecoration(
-                                labelText: 'Clinical Notes',
+                                labelText: 'Clinical Notes'.tr,
                                 alignLabelWithHint: true,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(
@@ -1074,7 +1075,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text('Cancel'),
+                    child: Text('Cancel'.tr),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -1234,11 +1235,11 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
         ),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'This field is required';
+            return 'This field is required'.tr;
           }
 
           if (value.trim().length < 2) {
-            return 'Enter at least 2 characters';
+            return 'Enter at least 2 characters'.tr;
           }
 
           return null;
@@ -1378,7 +1379,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
+              child: Text('Close'.tr),
             ),
             ElevatedButton.icon(
               onPressed: AuthGuard.can(Permission.manageMedicationOrders)
@@ -1388,7 +1389,7 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
                     }
                   : null,
               icon: const Icon(Icons.edit_outlined, size: 16),
-              label: const Text('Edit'),
+              label: Text('Edit'.tr),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
@@ -1412,14 +1413,14 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
         children: [
           Expanded(
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 12, color: _secondaryText(context)),
             ),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
-              value,
+              value.tr,
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 12,
@@ -1445,25 +1446,25 @@ class _MedicationOrdersScreenState extends State<MedicationOrdersScreen> {
           backgroundColor: _surface(dialogContext),
           surfaceTintColor: Colors.transparent,
           title: Text(
-            'Delete Medication Order',
+            'Delete Medication Order'.tr,
             style: TextStyle(
               color: _primaryText(dialogContext),
               fontWeight: FontWeight.w700,
             ),
           ),
           content: Text(
-            'Are you sure you want to delete ${order.id}?',
+            '${'Are you sure you want to delete'.tr} ${order.id}?',
             style: TextStyle(color: _secondaryText(dialogContext)),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text(
-                'Delete',
+              child: Text(
+                'Delete'.tr,
                 style: TextStyle(color: AppColors.error),
               ),
             ),

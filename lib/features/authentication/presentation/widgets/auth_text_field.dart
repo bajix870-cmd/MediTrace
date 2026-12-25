@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_language.dart';
+
 class AuthTextField extends StatefulWidget {
   final TextEditingController controller;
   final String label;
@@ -55,7 +57,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.label,
+          widget.label.tr,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -69,11 +71,13 @@ class _AuthTextFieldState extends State<AuthTextField> {
           validator: widget.validator,
           onFieldSubmitted: widget.onSubmitted,
           decoration: InputDecoration(
-            hintText: widget.hint,
+            hintText: widget.hint.tr,
             prefixIcon: Icon(widget.prefixIcon),
             suffixIcon: isPassword
                 ? IconButton(
-                    tooltip: _isObscured ? 'Show password' : 'Hide password',
+                    tooltip: _isObscured
+                        ? 'Show password'.tr
+                        : 'Hide password'.tr,
                     onPressed: () {
                       setState(() {
                         _isObscured = !_isObscured;

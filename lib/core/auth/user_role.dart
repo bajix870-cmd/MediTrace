@@ -1,7 +1,21 @@
+import '../localization/app_language.dart';
+
 enum UserRole { doctor, admin, nurse, pharmacist }
 
 extension UserRoleExtension on UserRole {
   String get displayName {
+    if (LanguageController.instance.isArabic) {
+      switch (this) {
+        case UserRole.doctor:
+          return 'طبيب';
+        case UserRole.admin:
+          return 'مدير النظام';
+        case UserRole.nurse:
+          return 'ممرض';
+        case UserRole.pharmacist:
+          return 'صيدلي';
+      }
+    }
     switch (this) {
       case UserRole.doctor:
         return 'Doctor';
@@ -15,6 +29,18 @@ extension UserRoleExtension on UserRole {
   }
 
   String get description {
+    if (LanguageController.instance.isArabic) {
+      switch (this) {
+        case UserRole.doctor:
+          return 'الكادر الطبي';
+        case UserRole.admin:
+          return 'مدير النظام';
+        case UserRole.nurse:
+          return 'إعطاء الأدوية بجانب السرير';
+        case UserRole.pharmacist:
+          return 'الصيدلية والصرف';
+      }
+    }
     switch (this) {
       case UserRole.doctor:
         return 'Medical Staff';

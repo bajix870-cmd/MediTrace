@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key});
@@ -177,7 +178,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
 
   Widget _buildPageHeader(BuildContext context, bool mobile) {
     final title = Text(
-      'Patient Management',
+      'Patient Management'.tr,
       style: TextStyle(
         color: _textPrimary(context),
         fontSize: 21,
@@ -186,7 +187,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
     );
 
     final subtitle = Text(
-      'Manage and monitor registered patients.',
+      'Manage and monitor registered patients.'.tr,
       style: TextStyle(color: _textSecondary(context), fontSize: 12),
     );
 
@@ -225,7 +226,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
       child: ElevatedButton.icon(
         onPressed: _showAddPatientDialog,
         icon: const Icon(Icons.person_add_alt_1, size: 17),
-        label: const Text('Add New Patient', style: TextStyle(fontSize: 12)),
+        label: Text('Add New Patient'.tr, style: TextStyle(fontSize: 12)),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.teal,
           foregroundColor: Colors.white,
@@ -318,7 +319,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  stat.title,
+                  stat.title.tr,
                   style: TextStyle(
                     color: _textSecondary(context),
                     fontSize: 12,
@@ -335,7 +336,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  stat.subtitle,
+                  stat.subtitle.tr,
                   style: TextStyle(
                     color: _textSecondary(context),
                     fontSize: 11,
@@ -368,7 +369,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Registered Patients',
+                  'Registered Patients'.tr,
                   style: TextStyle(
                     color: _textPrimary(context),
                     fontSize: 16,
@@ -377,7 +378,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'View and manage patient records.',
+                  'View and manage patient records.'.tr,
                   style: TextStyle(
                     color: _textSecondary(context),
                     fontSize: 12,
@@ -400,7 +401,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Showing ${patients.length} of ${_patients.length} patients',
+                    '${'Showing'.tr} ${patients.length} ${'of'.tr} ${_patients.length} ${'patients'.tr}',
                     style: TextStyle(
                       color: _textSecondary(context),
                       fontSize: 11,
@@ -456,14 +457,14 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
-              columns: const [
-                DataColumn(label: Text('PATIENT')),
-                DataColumn(label: Text('PATIENT ID')),
-                DataColumn(label: Text('AGE / GENDER')),
-                DataColumn(label: Text('BLOOD GROUP')),
-                DataColumn(label: Text('CONTACT')),
-                DataColumn(label: Text('STATUS')),
-                DataColumn(label: Text('ACTIONS')),
+              columns: [
+                DataColumn(label: Text('PATIENT'.tr)),
+                DataColumn(label: Text('PATIENT ID'.tr)),
+                DataColumn(label: Text('AGE / GENDER'.tr)),
+                DataColumn(label: Text('BLOOD GROUP'.tr)),
+                DataColumn(label: Text('CONTACT'.tr)),
+                DataColumn(label: Text('STATUS'.tr)),
+                DataColumn(label: Text('ACTIONS'.tr)),
               ],
               rows: patients.map((patient) {
                 return DataRow(
@@ -508,7 +509,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                     ),
                     DataCell(
                       Text(
-                        '${patient.age} yrs / ${patient.gender}',
+                        '${patient.age} ${'yrs'.tr} / ${patient.gender.tr}',
                         style: TextStyle(
                           color: _textPrimary(context),
                           fontSize: 13,
@@ -578,19 +579,19 @@ class _PatientsScreenState extends State<PatientsScreen> {
                         children: [
                           _ActionIcon(
                             icon: Icons.visibility_outlined,
-                            tooltip: 'View details',
+                            tooltip: 'View details'.tr,
                             onPressed: () => _showPatientDetails(patient),
                           ),
                           if (AuthGuard.can(Permission.updatePatient))
                             _ActionIcon(
                               icon: Icons.edit_outlined,
-                              tooltip: 'Edit patient',
+                              tooltip: 'Edit patient'.tr,
                               onPressed: () => _showEditPatientDialog(patient),
                             ),
                           if (AuthGuard.can(Permission.deletePatient))
                             _ActionIcon(
                               icon: Icons.delete_outline,
-                              tooltip: 'Delete patient',
+                              tooltip: 'Delete patient'.tr,
                               color: AppColors.error,
                               onPressed: () => _confirmDelete(patient),
                             ),
@@ -643,7 +644,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             onChanged: (_) => setState(() {}),
             style: TextStyle(color: _textPrimary(context), fontSize: 12),
             decoration: InputDecoration(
-              hintText: 'Search patients...',
+              hintText: 'Search patients...'.tr,
               hintStyle: TextStyle(
                 color: _textSecondary(context),
                 fontSize: 11,
@@ -656,7 +657,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               suffixIcon: _searchController.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear search',
+                      tooltip: 'Clear search'.tr,
                       onPressed: () {
                         _searchController.clear();
                         setState(() {});
@@ -713,7 +714,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 15),
         ),
         child: Text(
-          filter,
+          filter.tr,
           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
         ),
       ),
@@ -745,7 +746,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'No patients found',
+              'No patients found'.tr,
               style: TextStyle(
                 color: _textPrimary(context),
                 fontSize: 14,
@@ -754,7 +755,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Try changing your search or filters.',
+              'Try changing your search or filters.'.tr,
               style: TextStyle(color: _textSecondary(context), fontSize: 11),
             ),
             const SizedBox(height: 16),
@@ -767,7 +768,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 });
               },
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Reset filters'),
+              label: Text('Reset filters'.tr),
             ),
           ],
         ),
@@ -837,11 +838,12 @@ class _PatientsScreenState extends State<PatientsScreen> {
                           icon: Icons.person_outline,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter the patient name.';
+                              return 'Please enter the patient name.'.tr;
                             }
 
                             if (value.trim().length < 3) {
-                              return 'Name must contain at least 3 characters.';
+                              return 'Name must contain at least 3 characters.'
+                                  .tr;
                             }
 
                             return null;
@@ -858,7 +860,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                             final age = int.tryParse(value?.trim() ?? '');
 
                             if (age == null || age < 1 || age > 120) {
-                              return 'Enter a valid age (1–120).';
+                              return 'Enter a valid age (1–120).'.tr;
                             }
 
                             return null;
@@ -889,7 +891,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                             );
 
                             if (!emailPattern.hasMatch(email)) {
-                              return 'Enter a valid email address.';
+                              return 'Enter a valid email address.'.tr;
                             }
 
                             return null;
@@ -958,7 +960,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                   onPressed: () {
                     Navigator.pop(dialogContext);
                   },
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'.tr),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -1130,7 +1132,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           title: Text(
-            'Patient Details',
+            'Patient Details'.tr,
             style: TextStyle(
               color: _textPrimary(context),
               fontSize: 18,
@@ -1221,7 +1223,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext);
               },
-              child: const Text('Close'),
+              child: Text('Close'.tr),
             ),
             if (AuthGuard.can(Permission.updatePatient))
               ElevatedButton.icon(
@@ -1230,7 +1232,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                   _showEditPatientDialog(patient);
                 },
                 icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text('Edit Patient'),
+                label: Text('Edit Patient'.tr),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.teal,
                   foregroundColor: Colors.white,
@@ -1261,7 +1263,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           Icon(icon, size: 19, color: AppColors.teal),
           const SizedBox(height: 7),
           Text(
-            label,
+            label.tr,
             style: TextStyle(color: _textSecondary(context), fontSize: 10),
           ),
           const SizedBox(height: 4),
@@ -1286,14 +1288,14 @@ class _PatientsScreenState extends State<PatientsScreen> {
         children: [
           Expanded(
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(color: _textSecondary(context), fontSize: 12),
             ),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
-              value,
+              value.tr,
               textAlign: TextAlign.end,
               style: TextStyle(
                 color: _textPrimary(context),
@@ -1339,7 +1341,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Delete Patient',
+                'Delete Patient'.tr,
                 style: TextStyle(
                   color: _textPrimary(context),
                   fontSize: 17,
@@ -1349,7 +1351,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             ],
           ),
           content: Text(
-            'Are you sure you want to delete ${patient.name}?\n\nThis action cannot be undone.',
+            '${'Are you sure you want to delete'.tr} ${patient.name}?\n\n${'This action cannot be undone.'.tr}',
             style: TextStyle(
               color: _textSecondary(context),
               fontSize: 13,
@@ -1361,7 +1363,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext);
               },
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             ElevatedButton(
               onPressed: () {
@@ -1378,7 +1380,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 foregroundColor: Colors.white,
                 elevation: 0,
               ),
-              child: const Text('Delete Patient'),
+              child: Text('Delete Patient'.tr),
             ),
           ],
         );
@@ -1507,7 +1509,7 @@ class _PatientStatus extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            status,
+            status.tr,
             style: TextStyle(
               color: color,
               fontSize: 10,

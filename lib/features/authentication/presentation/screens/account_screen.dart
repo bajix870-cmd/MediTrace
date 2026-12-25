@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../dashboard/presentation/screens/dashboard_detail_screen.dart';
@@ -111,7 +112,7 @@ class _AccountScreenState extends State<AccountScreen> {
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      SnackBar(content: Text(message.tr), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -119,16 +120,16 @@ class _AccountScreenState extends State<AccountScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign Out'),
-        content: const Text('Are you sure you want to sign out of MediTrace?'),
+        title: Text('Sign Out'.tr),
+        content: Text('Are you sure you want to sign out of MediTrace?'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Sign Out'),
+            child: Text('Sign Out'.tr),
           ),
         ],
       ),
@@ -149,7 +150,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   InputDecoration _fieldDecoration(String label, IconData icon) {
     return InputDecoration(
-      labelText: label,
+      labelText: label.tr,
       prefixIcon: Icon(icon),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -167,7 +168,7 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: const Text('Edit Profile'),
+            title: Text('Edit Profile'.tr),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -204,7 +205,8 @@ class _AccountScreenState extends State<AccountScreen> {
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    'Role and account status are managed by the administrator.',
+                    'Role and account status are managed by the administrator.'
+                        .tr,
                     style: TextStyle(
                       color: Theme.of(dialogContext)
                           .colorScheme
@@ -218,7 +220,7 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'.tr),
               ),
               FilledButton(
                 onPressed: () {
@@ -256,7 +258,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     );
                   }
                 },
-                child: const Text('Save Changes'),
+                child: Text('Save Changes'.tr),
               ),
             ],
           );
@@ -280,7 +282,7 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: const Text('Change Password'),
+            title: Text('Change Password'.tr),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -330,7 +332,7 @@ class _AccountScreenState extends State<AccountScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'.tr),
               ),
               FilledButton(
                 onPressed: () {
@@ -363,7 +365,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   }
                   Navigator.pop(dialogContext, true);
                 },
-                child: const Text('Update Password'),
+                child: Text('Update Password'.tr),
               ),
             ],
           );
@@ -404,7 +406,7 @@ class _AccountScreenState extends State<AccountScreen> {
             children: [
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 12),
-              const Text('No authenticated account found.'),
+              Text('No authenticated account found.'.tr),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () {
@@ -412,7 +414,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
                   );
                 },
-                child: const Text('Go to Sign In'),
+                child: Text('Go to Sign In'.tr),
               ),
             ],
           ),
@@ -466,7 +468,7 @@ class _AccountScreenState extends State<AccountScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('My Account'),
+        title: Text('My Account'.tr),
         backgroundColor: theme.colorScheme.surface,
       ),
       body: body,
@@ -570,7 +572,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      user.isActive ? 'Active' : 'Inactive',
+                      user.isActive ? 'Active'.tr : 'Inactive'.tr,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -589,14 +591,14 @@ class _AccountScreenState extends State<AccountScreen> {
           const SizedBox(height: 10),
           _profileFact('Member since', _formatDate(user.createdAt)),
           const SizedBox(height: 10),
-          _profileFact('Signed in on', _deviceLabel(user.role)),
+          _profileFact('Signed in on', _deviceLabel(user.role).tr),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: () => _showEditProfileDialog(user),
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Edit Profile'),
+              label: Text('Edit Profile'.tr),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.tealTint,
                 foregroundColor: AppColors.navy,
@@ -614,7 +616,7 @@ class _AccountScreenState extends State<AccountScreen> {
       children: [
         Expanded(
           child: Text(
-            label,
+            label.tr,
             style: TextStyle(
               fontSize: 12,
               color: Colors.white.withValues(alpha: 0.7),
@@ -845,14 +847,14 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                stat.label,
+                stat.label.tr,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
-                stat.subtitle,
+                stat.subtitle.tr,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -886,7 +888,7 @@ class _AccountScreenState extends State<AccountScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            title.tr,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -894,7 +896,7 @@ class _AccountScreenState extends State<AccountScreen> {
           if (subtitle != null) ...[
             const SizedBox(height: 4),
             Text(
-              subtitle,
+              subtitle.tr,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -930,14 +932,14 @@ class _AccountScreenState extends State<AccountScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                field.label,
+                field.label.tr,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                field.value,
+                field.value.tr,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -1030,8 +1032,8 @@ class _AccountScreenState extends State<AccountScreen> {
           _buildInfoRows(context, _professionalFields(user)),
           const SizedBox(height: 16),
           Text(
-            'Demo professional details until the backend profile '
-            'is connected.',
+            'Demo professional details until the backend profile is connected.'
+                .tr,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -1058,7 +1060,7 @@ class _AccountScreenState extends State<AccountScreen> {
         _InfoField(
           Icons.verified_outlined,
           'Account Status',
-          user.isActive ? 'Active' : 'Inactive',
+          user.isActive ? 'Active'.tr : 'Inactive'.tr,
         ),
       ]),
     );
@@ -1174,14 +1176,14 @@ class _AccountScreenState extends State<AccountScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Password',
+                      'Password'.tr,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Your current password is required to change it.',
+                      'Your current password is required to change it.'.tr,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -1191,7 +1193,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               TextButton(
                 onPressed: () => _showChangePasswordDialog(user),
-                child: const Text('Change'),
+                child: Text('Change'.tr),
               ),
             ],
           ),
@@ -1231,8 +1233,8 @@ class _AccountScreenState extends State<AccountScreen> {
                   color: AppColors.teal.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'This device',
+                child: Text(
+                  'This device'.tr,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -1244,7 +1246,7 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           const Divider(height: 28),
           Text(
-            'Notifications',
+            'Notifications'.tr,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -1254,8 +1256,8 @@ class _AccountScreenState extends State<AccountScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               secondary: Icon(option.icon, color: colors.primary),
-              title: Text(option.title),
-              subtitle: Text(option.subtitle),
+              title: Text(option.title.tr),
+              subtitle: Text(option.subtitle.tr),
               value: _notificationPrefs[option.id] ?? option.defaultValue,
               onChanged: (value) {
                 setState(() => _notificationPrefs[option.id] = value);
@@ -1268,7 +1270,7 @@ class _AccountScreenState extends State<AccountScreen> {
             child: OutlinedButton.icon(
               onPressed: _signOut,
               icon: const Icon(Icons.logout, size: 18),
-              label: const Text('Sign Out'),
+              label: Text('Sign Out'.tr),
               style: OutlinedButton.styleFrom(
                 foregroundColor: colors.error,
                 side: BorderSide(color: colors.error),
@@ -1278,8 +1280,8 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Notification toggles are demo preferences stored on '
-            'this device until the backend is connected.',
+            'Notification toggles are demo preferences stored on this device until the backend is connected.'
+                .tr,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,
             ),

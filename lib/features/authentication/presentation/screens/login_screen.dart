@@ -4,6 +4,7 @@ import '../../../../app/app_shell.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/widgets/medi_trace_logo.dart';
 
@@ -71,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(message.tr),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -147,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
                       child: Text(
-                        isDark ? 'Light Mode' : 'Dark Mode',
+                        isDark ? 'Light Mode'.tr : 'Dark Mode'.tr,
                         key: ValueKey(isDark),
                         style: currentTheme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -221,7 +222,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  label,
+                  label.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -244,7 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sign in as',
+          'Sign in as'.tr,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
@@ -342,7 +343,8 @@ class _LoginScreenState extends State<LoginScreen> {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Text(
-            'A smarter approach to patient identification and medication verification.',
+            'A smarter approach to patient identification and medication verification.'
+                .tr,
             style: theme.textTheme.bodyLarge?.copyWith(
               height: 1.8,
               color: secondaryText,
@@ -389,7 +391,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(width: 9),
             Flexible(
               child: Text(
-                'A safer approach to clinical verification',
+                'A safer approach to clinical verification'.tr,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: secondaryText,
                   fontWeight: FontWeight.w500,
@@ -424,7 +426,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(width: 12),
         Flexible(
           child: Text(
-            text,
+            text.tr,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: theme.colorScheme.onSurface,
@@ -453,33 +455,39 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 17),
 
         Text(
-          'Welcome Back',
+          'Welcome Back'.tr,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w800,
             color: theme.colorScheme.onSurface,
-            letterSpacing: -0.5,
+            letterSpacing: LanguageController.instance.isArabic ? 0 : -0.5,
           ),
         ),
 
         const SizedBox(height: 7),
 
         Text(
-          'Sign in to your MediTrace account.',
+          'Sign in to your MediTrace account.'.tr,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
 
-        const SizedBox(height: 7),
+        const SizedBox(height: 14),
 
-        Text(
-          'نظام تتبع الأدوية الذكي',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.primary,
-          ),
+        SegmentedButton<AppLanguage>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: AppLanguage.english,
+              icon: Icon(Icons.language, size: 16),
+              label: Text('English'.tr),
+            ),
+            ButtonSegment(value: AppLanguage.arabic, label: Text('العربية'.tr)),
+          ],
+          selected: {LanguageController.instance.language},
+          onSelectionChanged: (selection) =>
+              LanguageController.instance.setLanguage(selection.first),
         ),
       ],
     );
@@ -541,12 +549,12 @@ class _LoginScreenState extends State<LoginScreen> {
               textInputAction: TextInputAction.next,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter your email.';
+                  return 'Please enter your email.'.tr;
                 }
 
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                     .hasMatch(value.trim())) {
-                  return 'Please enter a valid email address.';
+                  return 'Please enter a valid email address.'.tr;
                 }
 
                 return null;
@@ -569,7 +577,7 @@ class _LoginScreenState extends State<LoginScreen> {
               },
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your password.';
+                  return 'Please enter your password.'.tr;
                 }
 
                 return null;
@@ -596,13 +604,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Remember me', style: theme.textTheme.bodySmall),
+                  child: Text(
+                    'Remember me'.tr,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
                 TextButton(
                   onPressed: _authController.isLoading
                       ? null
                       : _openForgotPassword,
-                  child: const Text('Forgot password?'),
+                  child: Text('Forgot password?'.tr),
                 ),
               ],
             ),
@@ -631,8 +642,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Sign In',
+                    : Text(
+                        'Sign In'.tr,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -648,7 +659,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 13),
 
             Text(
-              'MediTrace Healthcare Management System',
+              'MediTrace Healthcare Management System'.tr,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/status_badge.dart';
 
@@ -208,7 +209,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Medications',
+              'Medications'.tr,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -217,7 +218,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Manage medication inventory and availability.',
+              'Manage medication inventory and availability.'.tr,
               style: TextStyle(fontSize: 13, color: _secondaryText(context)),
             ),
           ],
@@ -228,7 +229,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
               ? () => _showMedicationDialog()
               : null,
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add Medication'),
+          label: Text('Add Medication'.tr),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.teal,
             foregroundColor: Colors.white,
@@ -355,7 +356,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  data.title,
+                  data.title.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -366,7 +367,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  data.subtitle,
+                  data.subtitle.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -396,7 +397,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           onChanged: (_) => setState(() {}),
           style: TextStyle(color: _primaryText(context), fontSize: 13),
           decoration: InputDecoration(
-            hintText: 'Search name, category, manufacturer...',
+            hintText: 'Search name, category, manufacturer...'.tr,
             hintStyle: TextStyle(color: _secondaryText(context)),
             prefixIcon: Icon(Icons.search, color: _secondaryText(context)),
             suffixIcon: searchController.text.isNotEmpty
@@ -409,7 +410,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                       size: 18,
                       color: _secondaryText(context),
                     ),
-                    tooltip: 'Clear search',
+                    tooltip: 'Clear search'.tr,
                   )
                 : null,
             filled: true,
@@ -435,7 +436,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           dropdownColor: _surface(context),
           style: TextStyle(color: _primaryText(context), fontSize: 13),
           decoration: InputDecoration(
-            labelText: 'Stock Status',
+            labelText: 'Stock Status'.tr,
             labelStyle: TextStyle(color: _secondaryText(context)),
             filled: true,
             fillColor: _surface(context),
@@ -456,13 +457,13 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
               borderSide: const BorderSide(color: AppColors.teal, width: 1.5),
             ),
           ),
-          items: const [
-            DropdownMenuItem(value: 'All', child: Text('All Medications')),
-            DropdownMenuItem(value: 'Available', child: Text('Available')),
-            DropdownMenuItem(value: 'Low Stock', child: Text('Low Stock')),
+          items: [
+            DropdownMenuItem(value: 'All', child: Text('All Medications'.tr)),
+            DropdownMenuItem(value: 'Available', child: Text('Available'.tr)),
+            DropdownMenuItem(value: 'Low Stock', child: Text('Low Stock'.tr)),
             DropdownMenuItem(
               value: 'Out of Stock',
-              child: Text('Out of Stock'),
+              child: Text('Out of Stock'.tr),
             ),
           ],
           onChanged: (value) {
@@ -475,7 +476,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
         final resetButton = OutlinedButton.icon(
           onPressed: hasActiveFilters ? _resetFilters : null,
           icon: const Icon(Icons.restart_alt, size: 17),
-          label: const Text('Reset'),
+          label: Text('Reset'.tr),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.teal,
             side: BorderSide(color: _border(context)),
@@ -535,7 +536,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Medication Inventory',
+                        'Medication Inventory'.tr,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -544,7 +545,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Monitor medication stock and expiry dates.',
+                        'Monitor medication stock and expiry dates.'.tr,
                         style: TextStyle(
                           fontSize: 11,
                           color: _secondaryText(context),
@@ -563,7 +564,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '${items.length} records',
+                    '${items.length} ${'records'.tr}',
                     style: const TextStyle(
                       color: AppColors.teal,
                       fontSize: 11,
@@ -599,16 +600,16 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                         fontSize: 13,
                         color: _primaryText(context),
                       ),
-                      columns: const [
-                        DataColumn(label: Text('MEDICATION')),
-                        DataColumn(label: Text('CATEGORY')),
-                        DataColumn(label: Text('DOSAGE')),
-                        DataColumn(label: Text('FORM')),
-                        DataColumn(label: Text('MANUFACTURER')),
-                        DataColumn(label: Text('STOCK')),
-                        DataColumn(label: Text('EXPIRY DATE')),
-                        DataColumn(label: Text('STATUS')),
-                        DataColumn(label: Text('ACTIONS')),
+                      columns: [
+                        DataColumn(label: Text('MEDICATION'.tr)),
+                        DataColumn(label: Text('CATEGORY'.tr)),
+                        DataColumn(label: Text('DOSAGE'.tr)),
+                        DataColumn(label: Text('FORM'.tr)),
+                        DataColumn(label: Text('MANUFACTURER'.tr)),
+                        DataColumn(label: Text('STOCK'.tr)),
+                        DataColumn(label: Text('EXPIRY DATE'.tr)),
+                        DataColumn(label: Text('STATUS'.tr)),
+                        DataColumn(label: Text('ACTIONS'.tr)),
                       ],
                       rows: items.map((medication) {
                         return DataRow(
@@ -654,13 +655,13 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${medication.stock} units',
+                                    '${medication.stock} ${'units'.tr}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   Text(
-                                    'Min: ${medication.minimumStock}',
+                                    '${'Min:'.tr} ${medication.minimumStock}',
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: _secondaryText(context),
@@ -717,7 +718,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Showing ${items.length} of ${medications.length} medications',
+              '${'Showing'.tr} ${items.length} ${'of'.tr} ${medications.length} ${'medications'.tr}',
               style: TextStyle(color: _secondaryText(context), fontSize: 11),
             ),
           ),
@@ -743,7 +744,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'No medications found',
+              'No medications found'.tr,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -752,7 +753,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Try changing your search or filter criteria.',
+              'Try changing your search or filter criteria.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: _secondaryText(context)),
             ),
@@ -761,7 +762,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
               TextButton.icon(
                 onPressed: _resetFilters,
                 icon: const Icon(Icons.restart_alt, size: 17),
-                label: const Text('Reset Filters'),
+                label: Text('Reset Filters'.tr),
                 style: TextButton.styleFrom(foregroundColor: AppColors.teal),
               ),
             ],
@@ -967,7 +968,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                               },
                               child: InputDecorator(
                                 decoration: InputDecoration(
-                                  labelText: 'Expiry Date',
+                                  labelText: 'Expiry Date'.tr,
                                   labelStyle: TextStyle(
                                     color: _secondaryText(dialogContext),
                                   ),
@@ -990,7 +991,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                'Expiry date must be in the future.',
+                                'Expiry date must be in the future.'.tr,
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: _secondaryText(dialogContext),
@@ -1006,7 +1007,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text('Cancel'),
+                    child: Text('Cancel'.tr),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -1118,7 +1119,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           final text = value?.trim() ?? '';
 
           if (required && text.isEmpty) {
-            return 'This field is required';
+            return 'This field is required'.tr;
           }
 
           if (text.isEmpty) return null;
@@ -1127,14 +1128,14 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
             final number = int.tryParse(text);
 
             if (number == null) {
-              return 'Enter a valid whole number';
+              return 'Enter a valid whole number'.tr;
             }
 
             if (number < 0) {
               return 'Value cannot be negative';
             }
           } else if (text.length < minimumLength) {
-            return 'Enter at least $minimumLength characters';
+            return '${'Enter at least'.tr} $minimumLength ${'characters'.tr}';
           }
 
           return null;
@@ -1217,12 +1218,12 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                   _detailRow(
                     dialogContext,
                     'Current Stock',
-                    '${medication.stock} units',
+                    '${medication.stock} ${'units'.tr}',
                   ),
                   _detailRow(
                     dialogContext,
                     'Minimum Stock',
-                    '${medication.minimumStock} units',
+                    '${medication.minimumStock} ${'units'.tr}',
                   ),
                   _detailRow(
                     dialogContext,
@@ -1241,7 +1242,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
+              child: Text('Close'.tr),
             ),
             ElevatedButton.icon(
               onPressed: AuthGuard.can(Permission.manageMedications)
@@ -1251,7 +1252,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     }
                   : null,
               icon: const Icon(Icons.edit_outlined, size: 16),
-              label: const Text('Edit'),
+              label: Text('Edit'.tr),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
@@ -1275,14 +1276,14 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
         children: [
           Expanded(
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 12, color: _secondaryText(context)),
             ),
           ),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
-              value,
+              value.tr,
               textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 12,
@@ -1308,25 +1309,25 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
           backgroundColor: _surface(dialogContext),
           surfaceTintColor: Colors.transparent,
           title: Text(
-            'Delete Medication',
+            'Delete Medication'.tr,
             style: TextStyle(
               color: _primaryText(dialogContext),
               fontWeight: FontWeight.w700,
             ),
           ),
           content: Text(
-            'Are you sure you want to delete ${medication.name}?',
+            '${'Are you sure you want to delete'.tr} ${medication.name}?',
             style: TextStyle(color: _secondaryText(dialogContext)),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text(
-                'Delete',
+              child: Text(
+                'Delete'.tr,
                 style: TextStyle(color: AppColors.error),
               ),
             ),

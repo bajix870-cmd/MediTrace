@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -120,11 +121,14 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(title),
+        title: Text(title.tr),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: InputDecoration(labelText: 'Reason', hintText: hint),
+          decoration: InputDecoration(
+            labelText: 'Reason'.tr,
+            hintText: hint.tr,
+          ),
           onSubmitted: (value) {
             if (value.trim().isNotEmpty) {
               Navigator.pop(dialogContext, value.trim());
@@ -134,14 +138,14 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Back'),
+            child: Text('Back'.tr),
           ),
           FilledButton(
             onPressed: () {
               final text = controller.text.trim();
               if (text.isNotEmpty) Navigator.pop(dialogContext, text);
             },
-            child: const Text('Confirm'),
+            child: Text('Confirm'.tr),
           ),
         ],
       ),
@@ -276,7 +280,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -294,7 +298,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  subtitle,
+                  subtitle.tr,
                   style: TextStyle(fontSize: 10, color: _textSecondary),
                 ),
               ],
@@ -314,13 +318,13 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
           SizedBox(
             width: 140,
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 12, color: _textSecondary),
             ),
           ),
           Expanded(
             child: Text(
-              value,
+              value.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -365,7 +369,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
         ),
         subtitle: Text(
           '${patient?.fullName ?? order.patientId}'
-          ' · ${order.frequencyLabel} · ${order.dosesGiven}/${order.quantityTotal} given'
+          ' · ${order.frequencyLabel.tr} · ${order.dosesGiven}/${order.quantityTotal} ${'given'.tr}'
           '${open ? ' · Next ${trackingFormatDateTime(order.nextDoseAt)} (${trackingRelative(order.nextDoseAt, now)})' : ''}'
           '${order.status == TreatmentStatus.atPharmacy ? ' · waiting ${trackingRelative(order.createdAt, now)}' : ''}',
         ),
@@ -436,12 +440,12 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
           ),
           _detailRow(
             'Regimen',
-            '${order.quantityTotal} doses · ${order.frequencyLabel} · ${order.route}',
+            '${order.quantityTotal} ${'doses'.tr} · ${order.frequencyLabel.tr} · ${order.route.tr}',
           ),
           _detailRow(
             'Progress',
-            '${order.dosesGiven} given · ${order.dosesSkipped} skipped · '
-                'next dose ${order.dosesRemaining <= 0 ? '—' : '${order.nextDoseNumber} of ${order.quantityTotal}'}',
+            '${order.dosesGiven} ${'given'.tr} · ${order.dosesSkipped} ${'skipped'.tr} · '
+                '${'next dose'.tr} ${order.dosesRemaining <= 0 ? '—' : '${order.nextDoseNumber} ${'of'.tr} ${order.quantityTotal}'}',
           ),
           const SizedBox(height: 10),
           Row(
@@ -464,7 +468,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
               ),
               const SizedBox(width: 10),
               Text(
-                '${order.dosesGiven}/${order.quantityTotal} given',
+                '${order.dosesGiven}/${order.quantityTotal} ${'given'.tr}',
                 style: TextStyle(fontSize: 12, color: _textSecondary),
               ),
             ],
@@ -502,9 +506,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                 border: Border.all(color: AppColors.success),
               ),
               child: Text(
-                'The wristband is GREEN — the dose was given and it will '
-                'stay green until the next dose at '
-                '${trackingFormatDateTime(order.nextDoseAt)}.',
+                '${'The wristband is GREEN — the dose was given and it will stay green until the next dose at'.tr} ${trackingFormatDateTime(order.nextDoseAt)}.',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -523,8 +525,8 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                 border: Border.all(color: AppColors.error),
               ),
               child: Text(
-                'Needs doctor follow-up — a dose was refused or missed '
-                '(wristband red steady).',
+                'Needs doctor follow-up — a dose was refused or missed (wristband red steady).'
+                    .tr,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -535,7 +537,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
           ],
           const Divider(height: 28),
           Text(
-            'Journey Timeline',
+            'Journey Timeline'.tr,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -559,7 +561,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                     child: Text(
                       '${step.action.label} — ${step.actorRoleName} (${step.actorId}) · '
                       '${trackingFormatDateTime(step.createdAt)}'
-                      '${step.reason == null ? '' : '\nReason: ${step.reason}'}',
+                      '${step.reason == null ? '' : '\n${'Reason:'.tr} ${step.reason}'}',
                       style: TextStyle(fontSize: 12, color: _textSecondary),
                     ),
                   ),
@@ -592,7 +594,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
             );
           },
           icon: const Icon(Icons.play_circle_outline),
-          label: const Text('Resume Prescription'),
+          label: Text('Resume Prescription'.tr),
         ),
       );
     }
@@ -603,7 +605,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
         OutlinedButton.icon(
           onPressed: () => _cancelOrder(order),
           icon: const Icon(Icons.cancel_outlined),
-          label: const Text('Cancel Treatment'),
+          label: Text('Cancel Treatment'.tr),
           style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
         ),
       );
@@ -617,14 +619,14 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
         OutlinedButton.icon(
           onPressed: () => _holdOrder(order),
           icon: const Icon(Icons.pause_circle_outline),
-          label: const Text('Request Clarification'),
+          label: Text('Request Clarification'.tr),
         ),
       );
       buttons.add(
         FilledButton.icon(
           onPressed: () => _confirmPharmacy(order),
           icon: const Icon(Icons.inventory_outlined),
-          label: const Text('Confirm & Reserve Stock'),
+          label: Text('Confirm & Reserve Stock'.tr),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.teal,
             foregroundColor: Colors.white,
@@ -643,7 +645,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _recordDose(order, DoseOutcome.refused),
                 icon: const Icon(Icons.block),
-                label: const Text('Refused'),
+                label: Text('Refused'.tr),
               ),
             ),
             const SizedBox(width: 10),
@@ -651,7 +653,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _recordDose(order, DoseOutcome.missed),
                 icon: const Icon(Icons.schedule),
-                label: const Text('Missed'),
+                label: Text('Missed'.tr),
               ),
             ),
           ],
@@ -661,7 +663,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
         FilledButton.icon(
           onPressed: () => _recordDose(order, DoseOutcome.administered),
           icon: const Icon(Icons.check_circle_outline),
-          label: const Text('Confirm Administered — Give Dose'),
+          label: Text('Confirm Administered — Give Dose'.tr),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white,
@@ -777,7 +779,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Medication Tracking',
+                        'Medication Tracking'.tr,
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w700,
@@ -786,9 +788,8 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Doctor prescribes → pharmacist confirms availability → '
-                        'nurse confirms administration. The wristband turns '
-                        'GREEN after the dose and stays green until the next dose.',
+                        'Doctor prescribes → pharmacist confirms availability → nurse confirms administration. The wristband turns GREEN after the dose and stays green until the next dose.'
+                            .tr,
                         style: TextStyle(fontSize: 13, color: _textSecondary),
                       ),
                     ],
@@ -797,7 +798,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                       ? FilledButton.icon(
                           onPressed: _showNewTreatment,
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text('New Prescription'),
+                          label: Text('New Prescription'.tr),
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.teal,
                             foregroundColor: Colors.white,
@@ -853,7 +854,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
                           title: 'Overdue Doses',
                           value: '$overdueCount',
                           subtitle:
-                              '${_store.lightCount(WristbandLight.doseGivenGreen, now)} bands green now',
+                              '${_store.lightCount(WristbandLight.doseGivenGreen, now)} ${'bands green now'.tr}',
                           icon: Icons.error_outline,
                           color: AppColors.error,
                         ),
@@ -865,9 +866,9 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
               const SizedBox(height: 20),
               TextField(
                 controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'Search treatments',
-                  hintText: 'Treatment ID, patient, medication, or status',
+                decoration: InputDecoration(
+                  labelText: 'Search treatments'.tr,
+                  hintText: 'Treatment ID, patient, medication, or status'.tr,
                   prefixIcon: Icon(Icons.search),
                 ),
                 onChanged: (value) => setState(() => _query = value.trim()),
@@ -1031,8 +1032,7 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
     AppToast.show(
       context,
       message:
-          'Prescription ${order.id} sent to pharmacy — '
-          'wristband: at pharmacy (amber).',
+          '${'Prescription'.tr} ${order.id} ${'sent to pharmacy — wristband: at pharmacy (amber).'.tr}',
       type: ToastType.success,
     );
   }
@@ -1049,7 +1049,7 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
         : _firstDoseAt;
 
     return AlertDialog(
-      title: const Text('New Prescription'),
+      title: Text('New Prescription'.tr),
       content: SizedBox(
         width: 560,
         child: Form(
@@ -1088,8 +1088,8 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   initialValue: _patientId,
-                  decoration: const InputDecoration(
-                    labelText: 'Patient',
+                  decoration: InputDecoration(
+                    labelText: 'Patient'.tr,
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   items: [
@@ -1105,13 +1105,13 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                   ],
                   onChanged: (value) => setState(() => _patientId = value),
                   validator: (value) =>
-                      value == null ? 'Select a patient' : null,
+                      value == null ? 'Select a patient'.tr : null,
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _medicationId,
-                  decoration: const InputDecoration(
-                    labelText: 'Medication',
+                  decoration: InputDecoration(
+                    labelText: 'Medication'.tr,
                     prefixIcon: Icon(Icons.medication_outlined),
                   ),
                   items: [
@@ -1133,13 +1133,13 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                     });
                   },
                   validator: (value) =>
-                      value == null ? 'Select a medication' : null,
+                      value == null ? 'Select a medication'.tr : null,
                 ),
                 if (_medication != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Available: ${_medication!.availableQuantity} · '
-                    'Reserved: ${_medication!.reservedQuantity}',
+                    '${'Available:'.tr} ${_medication!.availableQuantity} · '
+                    '${'Reserved:'.tr} ${_medication!.reservedQuantity}',
                     style: TextStyle(
                       fontSize: 12,
                       color: primaryText.withValues(alpha: 0.65),
@@ -1156,8 +1156,8 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                       border: Border.all(color: AppColors.error),
                     ),
                     child: Text(
-                      'ALLERGY CONFLICT: ${_patient?.fullName ?? 'Patient'} is allergic to '
-                      '${_medication?.allergenGroup}. This prescription is blocked.',
+                      '${'ALLERGY CONFLICT:'.tr} ${_patient?.fullName ?? 'Patient'} ${'is allergic to'.tr} '
+                      '${_medication?.allergenGroup}. ${'This prescription is blocked.'.tr}',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -1175,12 +1175,12 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _doseController,
-                        decoration: const InputDecoration(
-                          labelText: 'Dose amount',
-                          hintText: 'e.g. 500 mg',
+                        decoration: InputDecoration(
+                          labelText: 'Dose amount'.tr,
+                          hintText: 'e.g. 500 mg'.tr,
                         ),
                         validator: (value) => (value?.trim().isEmpty ?? true)
-                            ? 'Enter the dose amount'
+                            ? 'Enter the dose amount'.tr
                             : null,
                       ),
                     ),
@@ -1189,13 +1189,13 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                       child: TextFormField(
                         controller: _quantityController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Quantity (doses)',
+                        decoration: InputDecoration(
+                          labelText: 'Quantity (doses)'.tr,
                         ),
                         validator: (value) {
                           final n = int.tryParse(value?.trim() ?? '');
                           return (n == null || n <= 0)
-                              ? 'Enter a valid quantity'
+                              ? 'Enter a valid quantity'.tr
                               : null;
                         },
                         onChanged: (_) => setState(() {}),
@@ -1210,9 +1210,7 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _intervalKey,
-                        decoration: const InputDecoration(
-                          labelText: 'Frequency',
-                        ),
+                        decoration: InputDecoration(labelText: 'Frequency'.tr),
                         items: [
                           for (final entry in _intervals.entries)
                             DropdownMenuItem(
@@ -1228,20 +1226,23 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _route,
-                        decoration: const InputDecoration(labelText: 'Route'),
-                        items: const [
-                          DropdownMenuItem(value: 'Oral', child: Text('Oral')),
+                        decoration: InputDecoration(labelText: 'Route'.tr),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'Oral',
+                            child: Text('Oral'.tr),
+                          ),
                           DropdownMenuItem(
                             value: 'IV',
-                            child: Text('Intravenous'),
+                            child: Text('Intravenous'.tr),
                           ),
                           DropdownMenuItem(
                             value: 'IM',
-                            child: Text('Intramuscular'),
+                            child: Text('Intramuscular'.tr),
                           ),
                           DropdownMenuItem(
                             value: 'SC',
-                            child: Text('Subcutaneous'),
+                            child: Text('Subcutaneous'.tr),
                           ),
                         ],
                         onChanged: (value) =>
@@ -1257,19 +1258,20 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _priority,
-                        decoration: const InputDecoration(
-                          labelText: 'Priority',
-                        ),
-                        items: const [
+                        decoration: InputDecoration(labelText: 'Priority'.tr),
+                        items: [
                           DropdownMenuItem(
                             value: 'Routine',
-                            child: Text('Routine'),
+                            child: Text('Routine'.tr),
                           ),
                           DropdownMenuItem(
                             value: 'Urgent',
-                            child: Text('Urgent'),
+                            child: Text('Urgent'.tr),
                           ),
-                          DropdownMenuItem(value: 'STAT', child: Text('STAT')),
+                          DropdownMenuItem(
+                            value: 'STAT',
+                            child: Text('STAT'.tr),
+                          ),
                         ],
                         onChanged: (value) =>
                             setState(() => _priority = value ?? 'Routine'),
@@ -1281,8 +1283,8 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                         onTap: _pickFirstDose,
                         borderRadius: BorderRadius.circular(AppRadius.medium),
                         child: InputDecorator(
-                          decoration: const InputDecoration(
-                            labelText: 'First dose',
+                          decoration: InputDecoration(
+                            labelText: 'First dose'.tr,
                             prefixIcon: Icon(Icons.calendar_month_outlined),
                           ),
                           child: Text(trackingFormatDateTime(_firstDoseAt)),
@@ -1294,21 +1296,19 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _notesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
-                  ),
+                  decoration: InputDecoration(labelText: 'Notes (optional)'.tr),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Course: $quantity doses · first '
-                  '${trackingFormatDateTime(_firstDoseAt)} · last '
-                  '${trackingFormatDateTime(lastDose)} · pharmacy SLA '
+                  '${'Course:'.tr} $quantity ${'doses'.tr} · ${'first'.tr} '
+                  '${trackingFormatDateTime(_firstDoseAt)} · ${'last'.tr} '
+                  '${trackingFormatDateTime(lastDose)} · ${'pharmacy SLA'.tr} '
                   '${_priority == 'STAT'
-                      ? '5 minutes'
+                      ? '5 minutes'.tr
                       : _priority == 'Urgent'
-                      ? '15 minutes'
-                      : '30 minutes'}',
+                      ? '15 minutes'.tr
+                      : '30 minutes'.tr}',
                   style: TextStyle(
                     fontSize: 12,
                     color: primaryText.withValues(alpha: 0.65),
@@ -1322,7 +1322,7 @@ class _NewTreatmentDialogState extends State<_NewTreatmentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text('Cancel'.tr),
         ),
         FilledButton(
           onPressed: _allergyConflict ? null : _submit,

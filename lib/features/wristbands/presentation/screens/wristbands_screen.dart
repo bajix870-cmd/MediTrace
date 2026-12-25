@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth/auth_guard.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -55,16 +56,16 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Link ${band.serialNumber}'),
+        title: Text('${'Link'.tr} ${band.serialNumber}'),
         content: StatefulBuilder(
           builder: (context, setDialogState) =>
               DropdownButtonFormField<String?>(
                 initialValue: selectedPatientId,
-                decoration: const InputDecoration(labelText: 'Patient'),
+                decoration: InputDecoration(labelText: 'Patient'.tr),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Unassigned'),
+                    child: Text('Unassigned'.tr),
                   ),
                   for (final patient in store.patients.where((p) => p.isActive))
                     DropdownMenuItem<String?>(
@@ -79,11 +80,11 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Save Link'),
+            child: Text('Save Link'.tr),
           ),
         ],
       ),
@@ -131,7 +132,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -149,7 +150,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  subtitle,
+                  subtitle.tr,
                   style: TextStyle(fontSize: 10, color: _textSecondary),
                 ),
               ],
@@ -169,7 +170,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
           SizedBox(
             width: 128,
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 12, color: _textSecondary),
             ),
           ),
@@ -243,7 +244,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Smart wristband · ${band.id}'
+                      '${'Smart wristband'.tr} · ${band.id}'
                       '${patient == null ? '' : ' · ${patient.wardId}'}',
                       style: TextStyle(fontSize: 12, color: _textSecondary),
                     ),
@@ -289,7 +290,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                                 ),
                                 const SizedBox(width: 7),
                                 Text(
-                                  'Light: ${light.label}',
+                                  '${'Light:'.tr} ${light.label}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -352,7 +353,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
               ),
               const SizedBox(width: 10),
               Text(
-                'Battery',
+                'Battery'.tr,
                 style: TextStyle(fontSize: 12, color: _textSecondary),
               ),
               const SizedBox(width: 12),
@@ -381,7 +382,9 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                 TextButton.icon(
                   onPressed: () => _linkPatient(store, band),
                   icon: const Icon(Icons.person_add_outlined, size: 16),
-                  label: Text(patient == null ? 'Link patient' : 'Re-link'),
+                  label: Text(
+                    patient == null ? 'Link patient'.tr : 'Re-link'.tr,
+                  ),
                 ),
               ],
             ],
@@ -419,7 +422,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Smart Wristbands',
+                'Smart Wristbands'.tr,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
@@ -428,9 +431,8 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'One smart wristband per patient. Its light mirrors the '
-                'treatment: amber at pharmacy, teal when ready, green '
-                'after the nurse\'s dose until the next scheduled dose.',
+                'One smart wristband per patient. Its light mirrors the treatment: amber at pharmacy, teal when ready, green after the nurse\'s dose until the next scheduled dose.'
+                    .tr,
                 style: TextStyle(fontSize: 13, color: _textSecondary),
               ),
               const SizedBox(height: 24),
@@ -446,7 +448,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Wristband Light Guide',
+                      'Wristband Light Guide'.tr,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -477,7 +479,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                item.$1,
+                                item.$1.tr,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -551,7 +553,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Registered Wristbands',
+                      'Registered Wristbands'.tr,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -560,17 +562,15 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '${bands.length} wristbands displayed — '
-                      'connection is simulated in this phase; live BLE '
-                      'pairing arrives with the hardware integration.',
+                      '${bands.length} ${'wristbands displayed — connection is simulated in this phase; live BLE pairing arrives with the hardware integration.'.tr}',
                       style: TextStyle(fontSize: 12, color: _textSecondary),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: _searchController,
-                      decoration: const InputDecoration(
-                        labelText: 'Search wristbands',
-                        hintText: 'Serial or patient name',
+                      decoration: InputDecoration(
+                        labelText: 'Search wristbands'.tr,
+                        hintText: 'Serial or patient name'.tr,
                         prefixIcon: Icon(Icons.search),
                       ),
                       onChanged: (value) =>
@@ -587,7 +587,7 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                           'Low battery',
                         ])
                           ChoiceChip(
-                            label: Text(filter),
+                            label: Text(filter.tr),
                             selected: _filter == filter,
                             onSelected: (_) => setState(() => _filter = filter),
                           ),
@@ -595,10 +595,10 @@ class _WristbandsScreenState extends State<WristbandsScreen> {
                     ),
                     const SizedBox(height: 18),
                     if (bands.isEmpty)
-                      const EmptyState(
+                      EmptyState(
                         icon: Icons.watch_outlined,
-                        title: 'No wristbands found',
-                        description: 'Try a different search or filter.',
+                        title: 'No wristbands found'.tr,
+                        description: 'Try a different search or filter.'.tr,
                       )
                     else
                       for (final band in bands)

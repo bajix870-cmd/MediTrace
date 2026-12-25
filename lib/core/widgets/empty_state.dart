@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_language.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-class EmptyState extends StatelessWidget {
+class EmptyState extends StatefulWidget {
   final IconData icon;
   final String title;
   final String description;
@@ -21,6 +22,27 @@ class EmptyState extends StatelessWidget {
     this.onAction,
     this.iconSize = 32,
   });
+
+  @override
+  State<EmptyState> createState() => _EmptyStateState();
+}
+
+class _EmptyStateState extends State<EmptyState> {
+  @override
+  void initState() {
+    super.initState();
+    LanguageController.instance.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    LanguageController.instance.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,14 +74,14 @@ class EmptyState extends StatelessWidget {
                 color: iconBackground,
                 borderRadius: BorderRadius.circular(AppRadius.xlarge),
               ),
-              child: Icon(icon, size: iconSize, color: iconColor),
+              child: Icon(widget.icon, size: widget.iconSize, color: iconColor),
             ),
 
             const SizedBox(height: AppSpacing.xl),
 
             // Title
             Text(
-              title,
+              widget.title.tr,
               textAlign: TextAlign.center,
               style: AppTypography.h2.copyWith(color: primaryText),
             ),
@@ -70,7 +92,7 @@ class EmptyState extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: Text(
-                description,
+                widget.description.tr,
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(
                   color: secondaryText,
@@ -80,13 +102,13 @@ class EmptyState extends StatelessWidget {
             ),
 
             // Optional Action Button
-            if (actionLabel != null && onAction != null) ...[
+            if (widget.actionLabel != null && widget.onAction != null) ...[
               const SizedBox(height: AppSpacing.xxl),
 
               FilledButton.icon(
-                onPressed: onAction,
+                onPressed: widget.onAction,
                 icon: const Icon(Icons.add, size: 18),
-                label: Text(actionLabel!),
+                label: Text(widget.actionLabel!.tr),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.teal,
                   foregroundColor: Colors.white,

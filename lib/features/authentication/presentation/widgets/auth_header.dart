@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/medi_trace_logo.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 
-class AuthHeader extends StatelessWidget {
+class AuthHeader extends StatefulWidget {
   final String title;
   final String subtitle;
 
@@ -12,6 +13,27 @@ class AuthHeader extends StatelessWidget {
     this.title = 'Welcome to MediTrace',
     this.subtitle = 'Healthcare Management & Verification System',
   });
+
+  @override
+  State<AuthHeader> createState() => _AuthHeaderState();
+}
+
+class _AuthHeaderState extends State<AuthHeader> {
+  @override
+  void initState() {
+    super.initState();
+    LanguageController.instance.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    LanguageController.instance.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +77,7 @@ class AuthHeader extends StatelessWidget {
 
         // Header Title
         Text(
-          title,
+          widget.title.tr,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
@@ -67,7 +89,7 @@ class AuthHeader extends StatelessWidget {
 
         // Header Subtitle
         Text(
-          subtitle,
+          widget.subtitle.tr,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/theme_controller.dart';
@@ -15,7 +16,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
-  String _language = 'English';
   String _dateFormat = 'DD MMM YYYY';
 
   bool _emailNotifications = true;
@@ -85,7 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Settings',
+          'Settings'.tr,
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w600,
@@ -94,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
         const SizedBox(height: 6),
         Text(
-          'Manage your application preferences and account settings.',
+          'Manage your application preferences and account settings.'.tr,
           style: TextStyle(fontSize: 14, color: _secondaryText),
         ),
       ],
@@ -147,7 +147,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           labelPadding: const EdgeInsets.symmetric(horizontal: 14),
           indicatorPadding: const EdgeInsets.all(2),
           splashFactory: NoSplash.splashFactory,
-          tabs: const [
+          tabs: [
             Tab(
               height: 44,
               child: Row(
@@ -155,7 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 children: [
                   Icon(Icons.tune_rounded, size: 17),
                   SizedBox(width: 8),
-                  Text('General'),
+                  Text('General'.tr),
                 ],
               ),
             ),
@@ -166,7 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 children: [
                   Icon(Icons.palette_outlined, size: 17),
                   SizedBox(width: 8),
-                  Text('Appearance'),
+                  Text('Appearance'.tr),
                 ],
               ),
             ),
@@ -177,7 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 children: [
                   Icon(Icons.person_outline_rounded, size: 17),
                   SizedBox(width: 8),
-                  Text('Account'),
+                  Text('Account'.tr),
                 ],
               ),
             ),
@@ -188,7 +188,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 children: [
                   Icon(Icons.info_outline_rounded, size: 17),
                   SizedBox(width: 8),
-                  Text('System'),
+                  Text('System'.tr),
                 ],
               ),
             ),
@@ -219,11 +219,17 @@ class _SettingsScreenState extends State<SettingsScreen>
                 icon: Icons.language_rounded,
                 title: 'Application Language',
                 subtitle: 'Choose your preferred language.',
-                value: _language,
+                value: LanguageController.instance.isArabic
+                    ? 'Arabic'
+                    : 'English',
                 items: const ['English', 'Arabic'],
                 onChanged: (value) {
                   if (value != null) {
-                    setState(() => _language = value);
+                    LanguageController.instance.setLanguage(
+                      value == 'Arabic'
+                          ? AppLanguage.arabic
+                          : AppLanguage.english,
+                    );
                   }
                 },
               ),
@@ -316,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Theme Mode',
+                          'Theme Mode'.tr,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -327,7 +333,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Select your preferred application theme.',
+                      'Select your preferred application theme.'.tr,
                       style: TextStyle(fontSize: 12, color: _secondaryText),
                     ),
                     const SizedBox(height: 18),
@@ -410,7 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
             const SizedBox(width: 8),
             Text(
-              theme,
+              theme.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -467,7 +473,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Dr. Maya Chen',
+                            'Dr. Maya Chen'.tr,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -476,7 +482,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Clinical Administrator',
+                            'Clinical Administrator'.tr,
                             style: TextStyle(
                               fontSize: 13,
                               color: _secondaryText,
@@ -609,7 +615,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             child: Column(
               children: [
                 Text(
-                  'MediTrace',
+                  'MediTrace'.tr,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -618,7 +624,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Clinical Verification System · Version 1.0.0',
+                  'Clinical Verification System · Version 1.0.0'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: _secondaryText),
                 ),
@@ -635,6 +641,8 @@ class _SettingsScreenState extends State<SettingsScreen>
   // --------------------------------------------------
 
   Widget _buildSectionTitle(String title, String subtitle) {
+    title = title.tr;
+    subtitle = subtitle.tr;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -682,6 +690,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
+    title = title.tr;
+    subtitle = subtitle.tr;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Row(
@@ -744,7 +754,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 return DropdownMenuItem<String>(
                   value: item,
                   child: Text(
-                    item,
+                    item.tr,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: _primaryText),
                   ),
@@ -765,6 +775,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    title = title.tr;
+    subtitle = subtitle.tr;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: Row(
@@ -802,6 +814,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Widget _buildAccountDetail(String title, String value, IconData icon) {
+    title = title.tr;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
@@ -853,7 +866,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    title.tr,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -862,7 +875,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    subtitle,
+                    subtitle.tr,
                     style: TextStyle(fontSize: 12, color: _secondaryText),
                   ),
                 ],
@@ -913,7 +926,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -922,7 +935,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  description,
+                  description.tr,
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.6,
@@ -949,14 +962,14 @@ class _SettingsScreenState extends State<SettingsScreen>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.large),
           ),
-          title: Text(feature),
-          content: const Text(
-            'This feature will be available in a future release.',
+          title: Text(feature.tr),
+          content: Text(
+            'This feature will be available in a future release.'.tr,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
+              child: Text('Close'.tr),
             ),
           ],
         );
@@ -977,14 +990,12 @@ class _SettingsScreenState extends State<SettingsScreen>
             color: AppColors.error,
             size: 30,
           ),
-          title: const Text('Sign Out'),
-          content: const Text(
-            'Are you sure you want to sign out of MediTrace?',
-          ),
+          title: Text('Sign Out'.tr),
+          content: Text('Are you sure you want to sign out of MediTrace?'.tr),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
@@ -992,12 +1003,12 @@ class _SettingsScreenState extends State<SettingsScreen>
                 Navigator.pop(dialogContext);
 
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Sign out action is not connected yet.'),
+                  SnackBar(
+                    content: Text('Sign out action is not connected yet.'.tr),
                   ),
                 );
               },
-              child: const Text('Sign Out'),
+              child: Text('Sign Out'.tr),
             ),
           ],
         );

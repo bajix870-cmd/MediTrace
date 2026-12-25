@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/auth/auth_guard.dart';
 import '../../../../core/auth/user_role.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../medication_tracking/data/tracking_store.dart';
 import 'dashboard_detail_screen.dart';
@@ -94,7 +95,7 @@ class DashboardScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Welcome to MediTrace',
+          'Welcome to MediTrace'.tr,
           style: TextStyle(
             color: _primaryText(context),
             fontSize: 23,
@@ -104,7 +105,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          'Track prescriptions from doctor to pharmacy to nurse.',
+          'Track prescriptions from doctor to pharmacy to nurse.'.tr,
           style: TextStyle(color: _secondaryText(context), fontSize: 12),
         ),
       ],
@@ -132,7 +133,7 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'System Operational',
+              'System Operational'.tr,
               style: TextStyle(
                 color: _primaryText(context),
                 fontSize: 10,
@@ -384,7 +385,7 @@ class DashboardScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Dose success',
+                          'Dose success'.tr,
                           style: TextStyle(
                             color: _secondaryText(context),
                             fontSize: 10,
@@ -603,7 +604,7 @@ class DashboardScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(7),
         ),
         child: Text(
-          '${items.length} Cases',
+          '${items.length} ${'Cases'.tr}',
           style: const TextStyle(
             color: AppColors.error,
             fontSize: 10,
@@ -624,7 +625,7 @@ class DashboardScreen extends StatelessWidget {
           ),
           if (visibleItems.isEmpty)
             Text(
-              'No cases need attention right now.',
+              'No cases need attention right now.'.tr,
               style: TextStyle(color: _secondaryText(context), fontSize: 12),
             ),
         ],
@@ -660,7 +661,7 @@ class DashboardScreen extends StatelessWidget {
       trailing: TextButton.icon(
         onPressed: onNewVerification,
         icon: const Icon(Icons.fact_check_outlined, size: 16),
-        label: const Text('Medication Tracking'),
+        label: Text('Medication Tracking'.tr),
         style: TextButton.styleFrom(foregroundColor: AppColors.teal),
       ),
       child: Column(
@@ -676,14 +677,14 @@ class DashboardScreen extends StatelessWidget {
                   queue[i].patientId,
               subtitle:
                   '${store.medicationById(queue[i].medicationId)?.name ?? queue[i].medicationId} '
-                  '${queue[i].doseAmount} — ${queue[i].route}',
+                  '${queue[i].doseAmount} — ${queue[i].route.tr}',
               trailingText: clock(queue[i].nextDoseAt),
               trailingColor: AppColors.teal,
             ),
           ],
           if (queue.isEmpty)
             Text(
-              'No treatments are waiting for the nurse right now.',
+              'No treatments are waiting for the nurse right now.'.tr,
               style: TextStyle(color: _secondaryText(context), fontSize: 12),
             ),
         ],
@@ -712,7 +713,7 @@ class DashboardScreen extends StatelessWidget {
                   '${store.patientById(queue[i].patientId)?.fullName ?? queue[i].patientId}',
               subtitle:
                   '${store.medicationById(queue[i].medicationId)?.name ?? queue[i].medicationId} '
-                  '${queue[i].doseAmount}, ${queue[i].frequencyLabel}',
+                  '${queue[i].doseAmount}, ${queue[i].frequencyLabel.tr}',
               trailingText: queue[i].priority == 'Routine'
                   ? 'Pending'
                   : queue[i].priority,
@@ -721,7 +722,7 @@ class DashboardScreen extends StatelessWidget {
           ],
           if (queue.isEmpty)
             Text(
-              'The pharmacy queue is empty.',
+              'The pharmacy queue is empty.'.tr,
               style: TextStyle(color: _secondaryText(context), fontSize: 12),
             ),
         ],
@@ -755,7 +756,7 @@ class DashboardScreen extends StatelessWidget {
                   '${mine[i].doseAmount}',
               subtitle:
                   '${store.patientById(mine[i].patientId)?.fullName ?? mine[i].patientId}'
-                  ' — ${mine[i].frequencyLabel}',
+                  ' — ${mine[i].frequencyLabel.tr}',
               trailingText: switch (mine[i].status) {
                 TreatmentStatus.atPharmacy => 'At pharmacy',
                 TreatmentStatus.withNurse => 'With nurse',
@@ -774,7 +775,7 @@ class DashboardScreen extends StatelessWidget {
           ],
           if (mine.isEmpty)
             Text(
-              'No prescriptions yet.',
+              'No prescriptions yet.'.tr,
               style: TextStyle(color: _secondaryText(context), fontSize: 12),
             ),
         ],
@@ -807,7 +808,7 @@ class DashboardScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title,
+                title.tr,
                 style: TextStyle(
                   color: _primaryText(context),
                   fontSize: 13,
@@ -816,7 +817,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                subtitle,
+                subtitle.tr,
                 style: TextStyle(color: _secondaryText(context), fontSize: 11),
               ),
             ],
@@ -824,7 +825,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Text(
-          trailingText,
+          trailingText.tr,
           style: TextStyle(
             color: trailingColor,
             fontSize: 12,
@@ -907,8 +908,8 @@ class DashboardScreen extends StatelessWidget {
       trailing: TextButton(
         onPressed: () =>
             _openDetail(context, DashboardDetailKind.recentActivity),
-        child: const Text(
-          'View All',
+        child: Text(
+          'View All'.tr,
           style: TextStyle(
             color: AppColors.teal,
             fontSize: 11,
@@ -936,12 +937,12 @@ class DashboardScreen extends StatelessWidget {
                 color: _primaryText(context),
                 fontSize: 11,
               ),
-              columns: const [
-                DataColumn(label: Text('PATIENT')),
-                DataColumn(label: Text('MEDICATION')),
-                DataColumn(label: Text('RESULT')),
-                DataColumn(label: Text('TIME')),
-                DataColumn(label: Text('WRISTBAND')),
+              columns: [
+                DataColumn(label: Text('PATIENT'.tr)),
+                DataColumn(label: Text('MEDICATION'.tr)),
+                DataColumn(label: Text('RESULT'.tr)),
+                DataColumn(label: Text('TIME'.tr)),
+                DataColumn(label: Text('WRISTBAND'.tr)),
               ],
               rows: activities.map((activity) {
                 return DataRow(
@@ -996,7 +997,7 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '$connected/${store.wristbands.length} online',
+            '$connected/${store.wristbands.length} ${'online'.tr}',
             style: const TextStyle(
               color: AppColors.success,
               fontSize: 10,
@@ -1036,7 +1037,7 @@ class DashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Smart wristbands',
+                        'Smart wristbands'.tr,
                         style: TextStyle(
                           color: _primaryText(context),
                           fontSize: 12,
@@ -1045,7 +1046,7 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'Light follows the treatment workflow (simulation)',
+                        'Light follows the treatment workflow (simulation)'.tr,
                         style: TextStyle(
                           color: _secondaryText(context),
                           fontSize: 10,
@@ -1082,8 +1083,8 @@ class DashboardScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onOpenWristbands,
                 icon: const Icon(Icons.watch_outlined, size: 15),
-                label: const Text(
-                  'View Wristbands',
+                label: Text(
+                  'View Wristbands'.tr,
                   style: TextStyle(fontSize: 11),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -1340,17 +1341,19 @@ class _DashboardCardState extends State<_DashboardCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.title,
+                          widget.title.tr,
                           style: TextStyle(
                             color: primary,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
+                            letterSpacing: LanguageController.instance.isArabic
+                                ? 0
+                                : -0.2,
                           ),
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          widget.subtitle,
+                          widget.subtitle.tr,
                           style: TextStyle(color: secondary, fontSize: 10),
                         ),
                       ],
@@ -1532,7 +1535,7 @@ class _StatCardState extends State<_StatCard> {
                         children: [
                           Expanded(
                             child: Text(
-                              data.title,
+                              data.title.tr,
                               style: TextStyle(
                                 color: widget.secondary,
                                 fontSize: 11,
@@ -1577,7 +1580,7 @@ class _StatCardState extends State<_StatCard> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              data.trend,
+                              data.trend.tr,
                               style: TextStyle(
                                 color: accent,
                                 fontSize: 9,
@@ -1589,7 +1592,7 @@ class _StatCardState extends State<_StatCard> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        data.subtitle,
+                        data.subtitle.tr,
                         style: TextStyle(color: widget.secondary, fontSize: 10),
                       ),
                     ],
@@ -1827,7 +1830,7 @@ class _LegendItem extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Text(
-          label,
+          label.tr,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 10,
@@ -1868,7 +1871,10 @@ class _DistributionRow extends StatelessWidget {
         ),
         const SizedBox(width: 9),
         Expanded(
-          child: Text(label, style: TextStyle(color: secondary, fontSize: 10)),
+          child: Text(
+            label.tr,
+            style: TextStyle(color: secondary, fontSize: 10),
+          ),
         ),
         Text(
           value,
@@ -1916,7 +1922,7 @@ class _MiniMetric extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: secondary, fontSize: 9)),
+                Text(label.tr, style: TextStyle(color: secondary, fontSize: 9)),
                 const SizedBox(height: 4),
                 Text(
                   value,
@@ -2023,7 +2029,7 @@ class _PriorityTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  item.reason,
+                  item.reason.tr,
                   style: TextStyle(color: secondary, fontSize: 9),
                 ),
               ],
@@ -2037,7 +2043,7 @@ class _PriorityTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              item.severity,
+              item.severity.tr,
               style: TextStyle(
                 color: accent,
                 fontSize: 8,
@@ -2153,7 +2159,10 @@ class _DeviceInfoRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: TextStyle(color: secondary, fontSize: 10)),
+          child: Text(
+            label.tr,
+            style: TextStyle(color: secondary, fontSize: 10),
+          ),
         ),
         Text(
           value,

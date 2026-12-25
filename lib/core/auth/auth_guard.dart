@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/authentication/domain/entities/app_user.dart';
+import '../localization/app_language.dart';
 import 'auth_controller.dart';
 import 'user_role.dart';
 
@@ -37,6 +38,27 @@ enum Permission {
 
 extension PermissionX on Permission {
   String get label {
+    if (LanguageController.instance.isArabic) {
+      return switch (this) {
+        Permission.viewDashboard => 'عرض لوحة التحكم',
+        Permission.viewPatients => 'عرض المرضى',
+        Permission.createPatient => 'إنشاء مرضى',
+        Permission.updatePatient => 'تعديل المرضى',
+        Permission.deletePatient => 'حذف المرضى',
+        Permission.viewMedications => 'عرض الأدوية',
+        Permission.manageMedications => 'إدارة الأدوية والمخزون',
+        Permission.viewMedicationOrders => 'عرض أوامر الأدوية',
+        Permission.createMedicationOrder => 'إنشاء أوامر أدوية',
+        Permission.manageMedicationOrders => 'إدارة أوامر الأدوية',
+        Permission.dispenseMedication => 'صرف / تأكيد أوامر الصيدلية',
+        Permission.verifyMedication => 'تتبع علاجات الأدوية',
+        Permission.administerMedication => 'إعطاء الدواء',
+        Permission.viewHistory => 'عرض السجل',
+        Permission.manageWristbands => 'إدارة الأساور الذكية',
+        Permission.manageUsers => 'إدارة المستخدمين والصلاحيات',
+        Permission.manageSettings => 'إدارة الإعدادات',
+      };
+    }
     switch (this) {
       case Permission.viewDashboard:
         return 'View dashboard';

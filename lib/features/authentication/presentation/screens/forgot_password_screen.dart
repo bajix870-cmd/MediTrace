@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_language.dart';
+
 import '../../../../core/auth/auth_controller.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_text_field.dart';
@@ -41,7 +43,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_authController.errorMessage ?? 'No account found.'),
+          content: Text(
+            (_authController.errorMessage ?? 'No account found.').tr,
+          ),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -65,7 +69,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.arrow_back),
-              tooltip: 'Back',
+              tooltip: 'Back'.tr,
             ),
           ),
           body: SafeArea(
@@ -121,12 +125,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             },
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your email.';
+                return 'Please enter your email.'.tr;
               }
 
               if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                   .hasMatch(value.trim())) {
-                return 'Please enter a valid email address.';
+                return 'Please enter a valid email address.'.tr;
               }
 
               return null;
@@ -148,7 +152,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Submit Request'),
+                  : Text('Submit Request'.tr),
             ),
           ),
 
@@ -158,7 +162,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             onPressed: _authController.isLoading
                 ? null
                 : () => Navigator.of(context).pop(),
-            child: const Text('Back to Sign In'),
+            child: Text('Back to Sign In'.tr),
           ),
         ],
       ),
@@ -178,7 +182,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 20),
 
         Text(
-          'Request Submitted',
+          'Request Submitted'.tr,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -188,7 +192,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 12),
 
         Text(
-          'Your email address is registered. Password recovery will be available after connecting the authentication backend.',
+          'Your email address is registered. Password recovery will be available after connecting the authentication backend.'
+              .tr,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -203,7 +208,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           height: 48,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Back to Sign In'),
+            child: Text('Back to Sign In'.tr),
           ),
         ),
       ],

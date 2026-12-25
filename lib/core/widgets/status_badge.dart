@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_language.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 enum StatusType { success, warning, error, neutral, info }
 
-class StatusBadge extends StatelessWidget {
+class StatusBadge extends StatefulWidget {
   final String label;
   final StatusType type;
   final IconData? icon;
@@ -19,6 +20,27 @@ class StatusBadge extends StatelessWidget {
     this.showIcon = true,
   });
 
+  @override
+  State<StatusBadge> createState() => _StatusBadgeState();
+}
+
+class _StatusBadgeState extends State<StatusBadge> {
+  @override
+  void initState() {
+    super.initState();
+    LanguageController.instance.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    LanguageController.instance.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
   bool _isDark(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark;
   }
@@ -26,7 +48,7 @@ class StatusBadge extends StatelessWidget {
   Color _getColor(BuildContext context) {
     final isDark = _isDark(context);
 
-    switch (type) {
+    switch (widget.type) {
       case StatusType.success:
         return isDark ? const Color(0xFF55C99A) : AppColors.success;
 
@@ -45,9 +67,9 @@ class StatusBadge extends StatelessWidget {
   }
 
   IconData get _icon {
-    if (icon != null) return icon!;
+    if (widget.icon != null) return widget.icon!;
 
-    switch (type) {
+    switch (widget.type) {
       case StatusType.success:
         return Icons.check_circle_outline;
 
@@ -87,13 +109,13 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showIcon) ...[
+          if (widget.showIcon) ...[
             Icon(_icon, size: 14, color: color),
             const SizedBox(width: 6),
           ],
 
           Text(
-            label,
+            widget.label.tr,
             style: TextStyle(
               color: color,
               fontSize: 12,

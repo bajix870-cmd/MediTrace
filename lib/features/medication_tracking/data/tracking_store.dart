@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_language.dart';
+
 // ---------------------------------------------------------------------
 // Shared date helpers for the tracking / wristband screens.
 // ---------------------------------------------------------------------
@@ -144,13 +146,24 @@ class SmartWristband {
 enum TreatmentStatus { atPharmacy, withNurse, onHold, completed, cancelled }
 
 extension TreatmentStatusX on TreatmentStatus {
-  String get label => switch (this) {
-    TreatmentStatus.atPharmacy => 'At pharmacy',
-    TreatmentStatus.withNurse => 'Confirmed — with nurse',
-    TreatmentStatus.onHold => 'On hold',
-    TreatmentStatus.completed => 'Completed',
-    TreatmentStatus.cancelled => 'Cancelled',
-  };
+  String get label {
+    if (LanguageController.instance.isArabic) {
+      return switch (this) {
+        TreatmentStatus.atPharmacy => 'لدى الصيدلية',
+        TreatmentStatus.withNurse => 'مؤكد — لدى الممرض',
+        TreatmentStatus.onHold => 'موقوف مؤقتاً',
+        TreatmentStatus.completed => 'مكتمل',
+        TreatmentStatus.cancelled => 'ملغي',
+      };
+    }
+    return switch (this) {
+      TreatmentStatus.atPharmacy => 'At pharmacy',
+      TreatmentStatus.withNurse => 'Confirmed — with nurse',
+      TreatmentStatus.onHold => 'On hold',
+      TreatmentStatus.completed => 'Completed',
+      TreatmentStatus.cancelled => 'Cancelled',
+    };
+  }
 }
 
 enum DoseOutcome { administered, refused, missed }
@@ -258,16 +271,30 @@ enum TreatmentAction {
 }
 
 extension TreatmentActionX on TreatmentAction {
-  String get label => switch (this) {
-    TreatmentAction.prescribed => 'Prescribed by doctor',
-    TreatmentAction.pharmacyConfirmed => 'Pharmacy confirmed availability',
-    TreatmentAction.clarificationRequested => 'Clarification requested',
-    TreatmentAction.resumed => 'Resumed by doctor',
-    TreatmentAction.cancelled => 'Cancelled by doctor',
-    TreatmentAction.doseAdministered => 'Dose administered by nurse',
-    TreatmentAction.doseRefused => 'Dose refused',
-    TreatmentAction.doseMissed => 'Dose missed',
-  };
+  String get label {
+    if (LanguageController.instance.isArabic) {
+      return switch (this) {
+        TreatmentAction.prescribed => 'وصفه الطبيب',
+        TreatmentAction.pharmacyConfirmed => 'أكّدت الصيدلية التوفر',
+        TreatmentAction.clarificationRequested => 'طُلب استيضاح',
+        TreatmentAction.resumed => 'استأنفه الطبيب',
+        TreatmentAction.cancelled => 'ألغاه الطبيب',
+        TreatmentAction.doseAdministered => 'أعطى الممرض الجرعة',
+        TreatmentAction.doseRefused => 'رفض المريض الجرعة',
+        TreatmentAction.doseMissed => 'فاتت الجرعة',
+      };
+    }
+    return switch (this) {
+      TreatmentAction.prescribed => 'Prescribed by doctor',
+      TreatmentAction.pharmacyConfirmed => 'Pharmacy confirmed availability',
+      TreatmentAction.clarificationRequested => 'Clarification requested',
+      TreatmentAction.resumed => 'Resumed by doctor',
+      TreatmentAction.cancelled => 'Cancelled by doctor',
+      TreatmentAction.doseAdministered => 'Dose administered by nurse',
+      TreatmentAction.doseRefused => 'Dose refused',
+      TreatmentAction.doseMissed => 'Dose missed',
+    };
+  }
 }
 
 class AuditStep {
@@ -306,15 +333,28 @@ enum WristbandLight {
 }
 
 extension WristbandLightX on WristbandLight {
-  String get label => switch (this) {
-    WristbandLight.off => 'Off',
-    WristbandLight.atPharmacy => 'At pharmacy',
-    WristbandLight.readyForNurse => 'Ready for nurse',
-    WristbandLight.doseGivenGreen => 'Green — dose given',
-    WristbandLight.dueSoon => 'Dose due soon',
-    WristbandLight.overdue => 'Overdue',
-    WristbandLight.followUp => 'Needs follow-up',
-  };
+  String get label {
+    if (LanguageController.instance.isArabic) {
+      return switch (this) {
+        WristbandLight.off => 'متوقف',
+        WristbandLight.atPharmacy => 'لدى الصيدلية',
+        WristbandLight.readyForNurse => 'جاهز للممرض',
+        WristbandLight.doseGivenGreen => 'أخضر — أُعطيت الجرعة',
+        WristbandLight.dueSoon => 'الجرعة مستحقة قريباً',
+        WristbandLight.overdue => 'متأخرة',
+        WristbandLight.followUp => 'تحتاج متابعة',
+      };
+    }
+    return switch (this) {
+      WristbandLight.off => 'Off',
+      WristbandLight.atPharmacy => 'At pharmacy',
+      WristbandLight.readyForNurse => 'Ready for nurse',
+      WristbandLight.doseGivenGreen => 'Green — dose given',
+      WristbandLight.dueSoon => 'Dose due soon',
+      WristbandLight.overdue => 'Overdue',
+      WristbandLight.followUp => 'Needs follow-up',
+    };
+  }
 }
 
 // ---------------------------------------------------------------------

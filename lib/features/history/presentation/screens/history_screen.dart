@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../authentication/data/mock_auth_service.dart';
 import '../../../medication_tracking/data/tracking_store.dart';
@@ -219,7 +220,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Medication History',
+              'Medication History'.tr,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -228,7 +229,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Every prescription, confirmation and dose from medication tracking.',
+              'Every prescription, confirmation and dose from medication tracking.'
+                  .tr,
               style: TextStyle(fontSize: 13, color: _textSecondary),
             ),
           ],
@@ -237,7 +239,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         final exportButton = OutlinedButton.icon(
           onPressed: _showExportMessage,
           icon: const Icon(Icons.download_outlined, size: 18),
-          label: const Text('Export'),
+          label: Text('Export'.tr),
           style: OutlinedButton.styleFrom(
             foregroundColor: _brandColor,
             side: BorderSide(color: _border),
@@ -284,9 +286,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'A Verified result confirms that the patient, medication '
-              'and medical order matched. It does not indicate that '
-              'the medication was administered.',
+              'A Verified result confirms that the patient, medication and medical order matched. It does not indicate that the medication was administered.'
+                  .tr,
               style: TextStyle(fontSize: 12, height: 1.5, color: _textPrimary),
             ),
           ),
@@ -393,7 +394,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   style: TextStyle(fontSize: 12, color: _textSecondary),
                 ),
                 const SizedBox(height: 4),
@@ -407,7 +408,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  subtitle,
+                  subtitle.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10, color: _textSecondary),
@@ -444,7 +445,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Verification Records',
+                      'Verification Records'.tr,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -453,7 +454,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Audit log of previous verification attempts.',
+                      'Audit log of previous verification attempts.'.tr,
                       style: TextStyle(fontSize: 12, color: _textSecondary),
                     ),
                   ],
@@ -484,7 +485,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        '$count records',
+        '$count ${'records'.tr}',
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
@@ -537,7 +538,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   border: Border.all(color: selected ? _brandColor : _border),
                 ),
                 child: Text(
-                  filter,
+                  filter.tr,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -562,12 +563,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
       onChanged: (_) => setState(() {}),
       style: TextStyle(color: _textPrimary, fontSize: 13),
       decoration: InputDecoration(
-        hintText: 'Search by patient, medication, operator or record ID...',
+        hintText: 'Search by patient, medication, operator or record ID...'.tr,
         hintStyle: TextStyle(color: _textSecondary, fontSize: 12),
         prefixIcon: Icon(Icons.search, size: 20, color: _textSecondary),
         suffixIcon: _searchController.text.isNotEmpty
             ? IconButton(
-                tooltip: 'Clear search',
+                tooltip: 'Clear search'.tr,
                 onPressed: () {
                   setState(() {
                     _searchController.clear();
@@ -717,7 +718,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     DataCell(_buildResultBadge(record.result)),
                     DataCell(
                       IconButton(
-                        tooltip: 'View details',
+                        tooltip: 'View details'.tr,
                         onPressed: () => _showRecordDetails(record),
                         icon: Icon(
                           Icons.visibility_outlined,
@@ -738,7 +739,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _tableHeading(String text) {
     return Text(
-      text,
+      text.tr,
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w700,
@@ -826,7 +827,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             child: TextButton.icon(
               onPressed: () => _showRecordDetails(record),
               icon: const Icon(Icons.visibility_outlined, size: 16),
-              label: const Text('View Details'),
+              label: Text('View Details'.tr),
               style: TextButton.styleFrom(foregroundColor: _brandColor),
             ),
           ),
@@ -845,7 +846,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title,
+                title.tr,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -853,7 +854,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               ),
               Text(
-                subtitle,
+                subtitle.tr,
                 style: TextStyle(fontSize: 10, color: _textSecondary),
               ),
             ],
@@ -883,7 +884,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Icon(_resultIcon(result), size: 13, color: color),
           const SizedBox(width: 5),
           Text(
-            result,
+            result.tr,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -917,7 +918,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'No records found',
+              'No records found'.tr,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -926,7 +927,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'No medication tracking records match your search or filter.',
+              'No medication tracking records match your search or filter.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: _textSecondary),
             ),
@@ -935,7 +936,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               OutlinedButton.icon(
                 onPressed: _resetFilters,
                 icon: const Icon(Icons.refresh, size: 17),
-                label: const Text('Reset Filters'),
+                label: Text('Reset Filters'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _brandColor,
                   side: BorderSide(color: _border),
@@ -978,7 +979,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Verification Details',
+                              'Verification Details'.tr,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -987,7 +988,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              'Complete verification audit record',
+                              'Complete verification audit record'.tr,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: _textSecondary,
@@ -1100,8 +1101,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   if (record.result == 'Dose Given') ...[
                     const SizedBox(height: 12),
                     Text(
-                      'Note: The wristband light stays green after an '
-                      'administered dose until the next scheduled dose.',
+                      'Note: The wristband light stays green after an administered dose until the next scheduled dose.'
+                          .tr,
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.5,
@@ -1114,7 +1115,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     width: double.infinity,
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(dialogContext),
-                      child: const Text('Close'),
+                      child: Text('Close'.tr),
                     ),
                   ),
                 ],
@@ -1130,7 +1131,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 11),
       child: Text(
-        title,
+        title.tr,
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
@@ -1149,13 +1150,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
           SizedBox(
             width: 115,
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 11, color: _textSecondary),
             ),
           ),
           Expanded(
             child: Text(
-              value,
+              value.tr,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -1229,9 +1230,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   void _showExportMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Export functionality will be connected in a future update.',
+          'Export functionality will be connected in a future update.'.tr,
         ),
         behavior: SnackBarBehavior.floating,
       ),

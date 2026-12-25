@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_language.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -141,7 +142,7 @@ class DashboardDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -159,7 +160,7 @@ class DashboardDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
+                  subtitle.tr,
                   style: TextStyle(fontSize: 10, color: _secondary(context)),
                 ),
               ],
@@ -188,7 +189,7 @@ class DashboardDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            title.tr,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -197,7 +198,7 @@ class DashboardDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            subtitle,
+            subtitle.tr,
             style: TextStyle(fontSize: 11, color: _secondary(context)),
           ),
           const SizedBox(height: 14),
@@ -235,7 +236,7 @@ class DashboardDetailScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.title,
+                      entry.title.tr,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -244,7 +245,7 @@ class DashboardDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      entry.subtitle,
+                      entry.subtitle.tr,
                       style: TextStyle(
                         fontSize: 11,
                         color: _secondary(context),
@@ -336,7 +337,7 @@ class DashboardDetailScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      rows[i].$1,
+                      rows[i].$1.tr,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -518,7 +519,8 @@ class DashboardDetailScreen extends StatelessWidget {
               _Entry(
                 icon: Icons.medication_outlined,
                 title: '${m.$1} ${m.$2}',
-                subtitle: '${m.$3} · Stock ${m.$4} (min ${m.$5}) · ${m.$6}',
+                subtitle:
+                    '${m.$3} · ${'Stock'.tr} ${m.$4} (${'min'.tr} ${m.$5}) · ${m.$6}',
                 badgeLabel: m.$7,
                 badgeType: m.$7 == 'Available'
                     ? StatusType.success
@@ -796,7 +798,7 @@ class DashboardDetailScreen extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               Text(
-                'Totals: $totalS doses given, $totalF follow-ups this week.',
+                '${'Totals:'.tr} $totalS ${'doses given,'.tr} $totalF ${'follow-ups this week.'.tr}',
                 style: TextStyle(fontSize: 11, color: _secondary(context)),
               ),
             ],
@@ -1194,7 +1196,7 @@ class DashboardDetailScreen extends StatelessWidget {
               _Entry(
                 icon: Icons.person_outline,
                 title: r.$1,
-                subtitle: '${r.$2} · Wristband ${r.$6}',
+                subtitle: '${r.$2} · ${'Wristband'.tr} ${r.$6}',
                 badgeLabel: r.$3,
                 badgeType: r.$4 ? StatusType.success : StatusType.error,
                 trailing: r.$5,
@@ -1248,11 +1250,11 @@ class DashboardDetailScreen extends StatelessWidget {
                 icon: Icons.watch_outlined,
                 title: band.serialNumber,
                 subtitle:
-                    'Patient: ${store.patientById(band.patientId)?.fullName ?? 'Unassigned'} · '
-                    'Light: ${store.patientById(band.patientId) == null ? 'Off' : store.lightForPatient(band.patientId!, now).label} · '
-                    'Battery ${band.batteryPercent}% · '
-                    '${band.connected ? 'Connected' : 'Disconnected'}'
-                    '${band.lastSeenAt == null ? '' : ' · Last seen ${trackingFormatDateTime(band.lastSeenAt!)}'}',
+                    '${'Patient:'.tr} ${store.patientById(band.patientId)?.fullName ?? 'Unassigned'} · '
+                    '${'Light:'.tr} ${store.patientById(band.patientId) == null ? 'Off'.tr : store.lightForPatient(band.patientId!, now).label} · '
+                    '${'Battery'.tr} ${band.batteryPercent}% · '
+                    '${band.connected ? 'Connected'.tr : 'Disconnected'.tr}'
+                    '${band.lastSeenAt == null ? '' : ' · ${'Last seen'.tr} ${trackingFormatDateTime(band.lastSeenAt!)}'}',
                 badgeLabel: band.connected ? 'Connected' : 'Disconnected',
                 badgeType: band.connected
                     ? StatusType.success
@@ -1313,8 +1315,8 @@ class DashboardDetailScreen extends StatelessWidget {
                   title:
                       '${store.patientById(order.patientId)?.fullName ?? order.patientId} — ${store.medicationById(order.medicationId)?.name ?? ''} ${order.doseAmount}',
                   subtitle:
-                      '${order.id} · ${order.dosesGiven}/${order.quantityTotal} given · '
-                      'Next dose ${trackingFormatDateTime(order.nextDoseAt)} (${trackingRelative(order.nextDoseAt, now)})',
+                      '${order.id} · ${order.dosesGiven}/${order.quantityTotal} ${'given'.tr} · '
+                      '${'Next dose'.tr} ${trackingFormatDateTime(order.nextDoseAt)} (${trackingRelative(order.nextDoseAt, now)})',
                   badgeLabel: TrackingStore.lightForOrder(order, now).label,
                   badgeType: StatusType.info,
                 ),
@@ -1372,9 +1374,9 @@ class DashboardDetailScreen extends StatelessWidget {
                   title:
                       '${order.id} — ${store.medicationById(order.medicationId)?.name ?? ''} ${order.doseAmount}',
                   subtitle:
-                      'Patient: ${store.patientById(order.patientId)?.fullName ?? order.patientId} · '
-                      '${order.quantityTotal} doses · ${order.frequencyLabel} · '
-                      'Waiting ${trackingRelative(order.createdAt, now)}',
+                      '${'Patient:'.tr} ${store.patientById(order.patientId)?.fullName ?? order.patientId} · '
+                      '${order.quantityTotal} ${'doses'.tr} · ${order.frequencyLabel.tr} · '
+                      '${'Waiting'.tr} ${trackingRelative(order.createdAt, now)}',
                   badgeLabel: order.priority,
                   badgeType: order.priority == 'STAT'
                       ? StatusType.error
@@ -1435,9 +1437,9 @@ class DashboardDetailScreen extends StatelessWidget {
                 title:
                     '${order.id} — ${store.medicationById(order.medicationId)?.name ?? ''} ${order.doseAmount}',
                 subtitle:
-                    'Patient: ${store.patientById(order.patientId)?.fullName ?? order.patientId} · '
-                    '${order.dosesGiven}/${order.quantityTotal} given · '
-                    'Next: ${trackingFormatDateTime(order.nextDoseAt)} (${trackingRelative(order.nextDoseAt, now)})',
+                    '${'Patient:'.tr} ${store.patientById(order.patientId)?.fullName ?? order.patientId} · '
+                    '${order.dosesGiven}/${order.quantityTotal} ${'given'.tr} · '
+                    '${'Next:'.tr} ${trackingFormatDateTime(order.nextDoseAt)} (${trackingRelative(order.nextDoseAt, now)})',
                 badgeLabel: order.status.label,
                 badgeType: typeFor(order.status),
               ),
@@ -1451,6 +1453,13 @@ class DashboardDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) => _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       backgroundColor: _isDark(context)
           ? AppColors.darkCanvas
@@ -1465,7 +1474,7 @@ class DashboardDetailScreen extends StatelessWidget {
             const SizedBox(width: 10),
             Flexible(
               child: Text(
-                _title,
+                _title.tr,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 17,
@@ -1482,7 +1491,7 @@ class DashboardDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _title,
+              _title.tr,
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
@@ -1491,12 +1500,12 @@ class DashboardDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              _subtitle,
+              _subtitle.tr,
               style: TextStyle(fontSize: 13, color: _secondary(context)),
             ),
             const SizedBox(height: 8),
             Text(
-              'Demo data — will be replaced by database/backend data.',
+              'Demo data — will be replaced by database/backend data.'.tr,
               style: TextStyle(fontSize: 11, color: _secondary(context)),
             ),
             const SizedBox(height: 22),

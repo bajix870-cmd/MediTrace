@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_language.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -133,7 +135,7 @@ class _AppDialogContent extends StatelessWidget {
 
               // Title
               Text(
-                title,
+                title.tr,
                 textAlign: TextAlign.center,
                 style: AppTypography.h2.copyWith(color: primaryText),
               ),
@@ -142,7 +144,7 @@ class _AppDialogContent extends StatelessWidget {
 
               // Message
               Text(
-                message,
+                message.tr,
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(
                   color: secondaryText,
@@ -174,7 +176,7 @@ class _AppDialogContent extends StatelessWidget {
                             ),
                           ),
                         ),
-                        child: Text(cancelLabel!),
+                        child: Text(cancelLabel!.tr),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -196,7 +198,7 @@ class _AppDialogContent extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.medium),
                         ),
                       ),
-                      child: Text(confirmLabel),
+                      child: Text(confirmLabel.tr),
                     ),
                   ),
                 ],
