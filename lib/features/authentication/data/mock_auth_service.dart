@@ -22,6 +22,12 @@ class MockAuthService extends ChangeNotifier {
 
   List<_MockAccount> _accounts = _seedAccounts();
 
+  /// Last successful sign-in per user on this device (session memory;
+  /// the backend will own this timestamp in a later phase).
+  final Map<String, DateTime> _lastSignInAt = {};
+
+  DateTime? lastSignInAtFor(String userId) => _lastSignInAt[userId];
+
   // ------------------------------------------------------------ queries
 
   List<AppUser> get users => List.unmodifiable(_accounts.map((a) => a.user));
@@ -166,6 +172,25 @@ class MockAuthService extends ChangeNotifier {
     unawaited(_save());
   }
 
+  /// Self-service password change from My Account: the current
+  /// password is verified before the new one replaces it.
+  bool changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    final index = _accounts.indexWhere((a) => a.user.id == userId);
+    if (index < 0) return false;
+    if (_accounts[index].password != currentPassword) return false;
+    _accounts[index] = _MockAccount(
+      user: _accounts[index].user,
+      password: newPassword,
+    );
+    notifyListeners();
+    unawaited(_save());
+    return true;
+  }
+
   void resetDemoUsers() {
     _accounts = _seedAccounts();
     notifyListeners();
@@ -254,6 +279,7 @@ class MockAuthService extends ChangeNotifier {
           throw Exception('This account is inactive.');
         }
 
+        _lastSignInAt[account.user.id] = DateTime.now();
         return account.user;
       }
     }
