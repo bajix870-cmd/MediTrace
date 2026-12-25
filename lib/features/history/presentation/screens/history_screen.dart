@@ -590,12 +590,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
           return Column(children: records.map(_buildRecordCard).toList());
         }
 
-        return _buildRecordsTable(records);
+        return _buildRecordsTable(records, constraints.maxWidth);
       },
     );
   }
 
-  Widget _buildRecordsTable(List<_HistoryRecord> records) {
+  Widget _buildRecordsTable(
+    List<_HistoryRecord> records,
+    double availableWidth,
+  ) {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: _border),
@@ -605,103 +608,112 @@ class _HistoryScreenState extends State<HistoryScreen> {
         borderRadius: BorderRadius.circular(AppRadius.medium),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowColor: WidgetStatePropertyAll(
-              _isDark ? AppColors.darkCanvas : AppColors.canvas,
-            ),
-            headingRowHeight: 48,
-            dataRowMinHeight: 66,
-            dataRowMaxHeight: 78,
-            horizontalMargin: 16,
-            columnSpacing: 24,
-            dividerThickness: 0.6,
-            columns: [
-              DataColumn(label: _tableHeading('Record ID')),
-              DataColumn(label: _tableHeading('Patient')),
-              DataColumn(label: _tableHeading('Medication')),
-              DataColumn(label: _tableHeading('Date & Time')),
-              DataColumn(label: _tableHeading('Operator')),
-              DataColumn(label: _tableHeading('Result')),
-              DataColumn(label: _tableHeading('Action')),
-            ],
-            rows: records.map((record) {
-              return DataRow(
-                cells: [
-                  DataCell(
-                    Text(
-                      record.id,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: _brandColor,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: availableWidth),
+            child: DataTable(
+              headingRowColor: WidgetStatePropertyAll(
+                _isDark ? AppColors.darkCanvas : AppColors.canvas,
+              ),
+              headingRowHeight: 48,
+              dataRowMinHeight: 66,
+              dataRowMaxHeight: 78,
+              horizontalMargin: 16,
+              columnSpacing: 24,
+              dividerThickness: 0.6,
+              columns: [
+                DataColumn(label: _tableHeading('Record ID')),
+                DataColumn(label: _tableHeading('Patient')),
+                DataColumn(label: _tableHeading('Medication')),
+                DataColumn(label: _tableHeading('Date & Time')),
+                DataColumn(label: _tableHeading('Operator')),
+                DataColumn(label: _tableHeading('Result')),
+                DataColumn(label: _tableHeading('Action')),
+              ],
+              rows: records.map((record) {
+                return DataRow(
+                  cells: [
+                    DataCell(
+                      Text(
+                        record.id,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _brandColor,
+                        ),
                       ),
+                      onTap: () => _showRecordDetails(record),
                     ),
-                    onTap: () => _showRecordDetails(record),
-                  ),
-                  DataCell(
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          record.patientName,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _textPrimary,
+                    DataCell(
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            record.patientName,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _textPrimary,
+                            ),
                           ),
-                        ),
-                        Text(
-                          record.patientId,
-                          style: TextStyle(fontSize: 10, color: _textSecondary),
-                        ),
-                      ],
+                          Text(
+                            record.patientId,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: _textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      onTap: () => _showRecordDetails(record),
                     ),
-                    onTap: () => _showRecordDetails(record),
-                  ),
-                  DataCell(
-                    Text(
-                      record.medication,
-                      style: TextStyle(fontSize: 12, color: _textPrimary),
-                    ),
-                  ),
-                  DataCell(
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          record.date,
-                          style: TextStyle(fontSize: 11, color: _textPrimary),
-                        ),
-                        Text(
-                          record.time,
-                          style: TextStyle(fontSize: 10, color: _textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  DataCell(
-                    Text(
-                      record.operator,
-                      style: TextStyle(fontSize: 11, color: _textSecondary),
-                    ),
-                  ),
-                  DataCell(_buildResultBadge(record.result)),
-                  DataCell(
-                    IconButton(
-                      tooltip: 'View details',
-                      onPressed: () => _showRecordDetails(record),
-                      icon: Icon(
-                        Icons.visibility_outlined,
-                        size: 19,
-                        color: _brandColor,
+                    DataCell(
+                      Text(
+                        record.medication,
+                        style: TextStyle(fontSize: 12, color: _textPrimary),
                       ),
                     ),
-                  ),
-                ],
-              );
-            }).toList(),
+                    DataCell(
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            record.date,
+                            style: TextStyle(fontSize: 11, color: _textPrimary),
+                          ),
+                          Text(
+                            record.time,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: _textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DataCell(
+                      Text(
+                        record.operator,
+                        style: TextStyle(fontSize: 11, color: _textSecondary),
+                      ),
+                    ),
+                    DataCell(_buildResultBadge(record.result)),
+                    DataCell(
+                      IconButton(
+                        tooltip: 'View details',
+                        onPressed: () => _showRecordDetails(record),
+                        icon: Icon(
+                          Icons.visibility_outlined,
+                          size: 19,
+                          color: _brandColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
+            ),
           ),
         ),
       ),

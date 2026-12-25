@@ -425,172 +425,185 @@ class _PatientsScreenState extends State<PatientsScreen> {
   // --------------------------------------------------
 
   Widget _buildDataTable(BuildContext context, List<_Patient> patients) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        headingRowHeight: 48,
-        dataRowMinHeight: 68,
-        dataRowMaxHeight: 76,
-        horizontalMargin: 18,
-        columnSpacing: 26,
-        headingRowColor: WidgetStatePropertyAll(_subtle(context)),
-        dataRowColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return _tealTint(context);
-          }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: DataTable(
+              headingRowHeight: 48,
+              dataRowMinHeight: 68,
+              dataRowMaxHeight: 76,
+              horizontalMargin: 18,
+              columnSpacing: 26,
+              headingRowColor: WidgetStatePropertyAll(_subtle(context)),
+              dataRowColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return _tealTint(context);
+                }
 
-          return _surface(context);
-        }),
-        border: TableBorder(
-          horizontalInside: BorderSide(color: _border(context), width: 0.6),
-        ),
-        headingTextStyle: TextStyle(
-          color: _textSecondary(context),
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-        columns: const [
-          DataColumn(label: Text('PATIENT')),
-          DataColumn(label: Text('PATIENT ID')),
-          DataColumn(label: Text('AGE / GENDER')),
-          DataColumn(label: Text('BLOOD GROUP')),
-          DataColumn(label: Text('CONTACT')),
-          DataColumn(label: Text('STATUS')),
-          DataColumn(label: Text('ACTIONS')),
-        ],
-        rows: patients.map((patient) {
-          return DataRow(
-            cells: [
-              DataCell(
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 17,
-                      backgroundColor: _tealTint(context),
-                      child: Text(
-                        patient.name[0].toUpperCase(),
+                return _surface(context);
+              }),
+              border: TableBorder(
+                horizontalInside: BorderSide(
+                  color: _border(context),
+                  width: 0.6,
+                ),
+              ),
+              headingTextStyle: TextStyle(
+                color: _textSecondary(context),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+              columns: const [
+                DataColumn(label: Text('PATIENT')),
+                DataColumn(label: Text('PATIENT ID')),
+                DataColumn(label: Text('AGE / GENDER')),
+                DataColumn(label: Text('BLOOD GROUP')),
+                DataColumn(label: Text('CONTACT')),
+                DataColumn(label: Text('STATUS')),
+                DataColumn(label: Text('ACTIONS')),
+              ],
+              rows: patients.map((patient) {
+                return DataRow(
+                  cells: [
+                    DataCell(
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 17,
+                            backgroundColor: _tealTint(context),
+                            child: Text(
+                              patient.name[0].toUpperCase(),
+                              style: TextStyle(
+                                color: _isDark(context)
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.navy,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            patient.name,
+                            style: TextStyle(
+                              color: _textPrimary(context),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DataCell(
+                      Text(
+                        patient.id,
                         style: TextStyle(
-                          color: _isDark(context)
-                              ? AppColors.darkTextPrimary
-                              : AppColors.navy,
+                          color: _textSecondary(context),
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text(
-                      patient.name,
-                      style: TextStyle(
-                        color: _textPrimary(context),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    DataCell(
+                      Text(
+                        '${patient.age} yrs / ${patient.gender}',
+                        style: TextStyle(
+                          color: _textPrimary(context),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    DataCell(_buildBloodGroup(patient)),
+                    DataCell(
+                      SizedBox(
+                        width: 175,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.phone_outlined,
+                                  size: 13,
+                                  color: _textSecondary(context),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    patient.phone.isEmpty
+                                        ? 'Not provided'
+                                        : patient.phone,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _textPrimary(context),
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.email_outlined,
+                                  size: 13,
+                                  color: _textSecondary(context),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    patient.email.isEmpty
+                                        ? 'Not provided'
+                                        : patient.email,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _textSecondary(context),
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    DataCell(_PatientStatus(status: patient.status)),
+                    DataCell(
+                      Row(
+                        children: [
+                          _ActionIcon(
+                            icon: Icons.visibility_outlined,
+                            tooltip: 'View details',
+                            onPressed: () => _showPatientDetails(patient),
+                          ),
+                          if (AuthGuard.can(Permission.updatePatient))
+                            _ActionIcon(
+                              icon: Icons.edit_outlined,
+                              tooltip: 'Edit patient',
+                              onPressed: () => _showEditPatientDialog(patient),
+                            ),
+                          if (AuthGuard.can(Permission.deletePatient))
+                            _ActionIcon(
+                              icon: Icons.delete_outline,
+                              tooltip: 'Delete patient',
+                              color: AppColors.error,
+                              onPressed: () => _confirmDelete(patient),
+                            ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-              DataCell(
-                Text(
-                  patient.id,
-                  style: TextStyle(
-                    color: _textSecondary(context),
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              DataCell(
-                Text(
-                  '${patient.age} yrs / ${patient.gender}',
-                  style: TextStyle(color: _textPrimary(context), fontSize: 12),
-                ),
-              ),
-              DataCell(_buildBloodGroup(patient)),
-              DataCell(
-                SizedBox(
-                  width: 175,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.phone_outlined,
-                            size: 13,
-                            color: _textSecondary(context),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              patient.phone.isEmpty
-                                  ? 'Not provided'
-                                  : patient.phone,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: _textPrimary(context),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.email_outlined,
-                            size: 13,
-                            color: _textSecondary(context),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              patient.email.isEmpty
-                                  ? 'Not provided'
-                                  : patient.email,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: _textSecondary(context),
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              DataCell(_PatientStatus(status: patient.status)),
-              DataCell(
-                Row(
-                  children: [
-                    _ActionIcon(
-                      icon: Icons.visibility_outlined,
-                      tooltip: 'View details',
-                      onPressed: () => _showPatientDetails(patient),
-                    ),
-                    if (AuthGuard.can(Permission.updatePatient))
-                      _ActionIcon(
-                        icon: Icons.edit_outlined,
-                        tooltip: 'Edit patient',
-                        onPressed: () => _showEditPatientDialog(patient),
-                      ),
-                    if (AuthGuard.can(Permission.deletePatient))
-                      _ActionIcon(
-                        icon: Icons.delete_outline,
-                        tooltip: 'Delete patient',
-                        color: AppColors.error,
-                        onPressed: () => _confirmDelete(patient),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }).toList(),
-      ),
+                );
+              }).toList(),
+            ),
+          ),
+        );
+      },
     );
   }
 
