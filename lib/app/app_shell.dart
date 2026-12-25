@@ -8,7 +8,6 @@ import '../core/auth/auth_guard.dart';
 import '../core/theme/app_colors.dart';
 
 import '../features/authentication/presentation/screens/account_screen.dart';
-import '../features/authentication/presentation/screens/login_screen.dart';
 import '../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../features/patients/presentation/screens/patients_screen.dart';
 import '../features/medications/presentation/screens/medications_screen.dart';
@@ -225,57 +224,6 @@ class _AppShellState extends State<AppShell> {
   }
 
   // --------------------------------------------------
-  // SIGN OUT
-  // --------------------------------------------------
-
-  Future<void> _signOut() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Sign Out'),
-          content: const Text(
-            'Are you sure you want to sign out of your account?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Sign Out'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (!mounted || confirmed != true) return;
-
-    _authController.signOut();
-
-    if (!mounted) return;
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
-  }
-
-  void _handleProfileAction(String action) {
-    switch (action) {
-      case 'account':
-        _openAccount();
-        break;
-
-      case 'signout':
-        _signOut();
-        break;
-    }
-  }
-
-  // --------------------------------------------------
   // BUILD
   // --------------------------------------------------
 
@@ -382,7 +330,6 @@ class _AppShellState extends State<AppShell> {
                     children: [_buildVisibleNavigationItems(compact)],
                   ),
                 ),
-                _buildProfile(compact),
               ],
             ),
           ),
@@ -558,136 +505,6 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       ),
-    );
-  }
-
-  // --------------------------------------------------
-  // USER PROFILE
-  // --------------------------------------------------
-
-  Widget _buildProfile(bool compact) {
-    final avatar = Container(
-      width: 39,
-      height: 39,
-      decoration: BoxDecoration(
-        color: AppColors.teal,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.teal.withValues(alpha: 0.2),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: const Icon(Icons.person_outline, color: Colors.white, size: 22),
-    );
-
-    final menu = PopupMenuButton<String>(
-      tooltip: 'Account options',
-      onSelected: _handleProfileAction,
-      icon: const Icon(Icons.more_vert, color: Color(0xFFA9C1BE), size: 19),
-      itemBuilder: (context) => [
-        const PopupMenuItem(
-          value: 'account',
-          child: Row(
-            children: [
-              Icon(Icons.person_outline, size: 19),
-              SizedBox(width: 10),
-              Text('My Account'),
-            ],
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'signout',
-          child: Row(
-            children: [
-              Icon(Icons.logout, size: 19),
-              SizedBox(width: 10),
-              Text('Sign Out'),
-            ],
-          ),
-        ),
-      ],
-    );
-
-    return Container(
-      padding: EdgeInsets.all(compact ? 10 : 16),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFF34565A))),
-      ),
-      child: compact
-          ? Center(
-              child: PopupMenuButton<String>(
-                tooltip: 'Account options',
-                onSelected: _handleProfileAction,
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'account',
-                    child: Row(
-                      children: [
-                        Icon(Icons.person_outline, size: 19),
-                        SizedBox(width: 10),
-                        Text('My Account'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'signout',
-                    child: Row(
-                      children: [
-                        Icon(Icons.logout, size: 19),
-                        SizedBox(width: 10),
-                        Text('Sign Out'),
-                      ],
-                    ),
-                  ),
-                ],
-                child: avatar,
-              ),
-            )
-          : Row(
-              children: [
-                InkWell(
-                  onTap: _openAccount,
-                  borderRadius: BorderRadius.circular(30),
-                  child: avatar,
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: InkWell(
-                    onTap: _openAccount,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _userRole,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFA9C1BE),
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                menu,
-              ],
-            ),
     );
   }
 
