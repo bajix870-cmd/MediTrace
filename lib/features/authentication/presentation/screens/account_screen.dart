@@ -434,8 +434,6 @@ class _AccountScreenState extends State<AccountScreen> {
               const SizedBox(height: AppSpacing.xxl),
               _buildAccountInfoCard(context, user),
               const SizedBox(height: AppSpacing.xxl),
-              _buildPermissionsCard(context, user),
-              const SizedBox(height: AppSpacing.xxl),
               _buildSecurityCard(context, user),
             ],
           );
@@ -1063,109 +1061,6 @@ class _AccountScreenState extends State<AccountScreen> {
           user.isActive ? 'Active' : 'Inactive',
         ),
       ]),
-    );
-  }
-
-  Widget _buildPermissionsCard(BuildContext context, AppUser user) {
-    final theme = Theme.of(context);
-    final granted = PermissionStore.instance.permissionsFor(user.role);
-    final ordered = Permission.values.where(granted.contains).toList();
-
-    return _buildCard(
-      context,
-      title: 'My Permissions',
-      subtitle: user.role.isAdmin
-          ? 'Administrators keep full system access.'
-          : 'Permissions granted to the ${user.role.displayName} role. '
-                'Managed by the administrator.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (user.role.isAdmin) ...[
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.teal.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(AppRadius.medium),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.verified_user_outlined,
-                    color: AppColors.teal,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Full system access — every MediTrace feature '
-                      'is available to administrators.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.teal,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: ordered
-                .map(
-                  (permission) => Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.teal.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.check,
-                          size: 13,
-                          color: AppColors.teal,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          permission.label,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.teal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-          if (user.role.isAdmin) ...[
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: _openUsersAndPermissions,
-              icon: const Icon(Icons.people_outline, size: 18),
-              label: const Text('Manage Users & Permissions'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.teal,
-                side: const BorderSide(color: AppColors.teal),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
